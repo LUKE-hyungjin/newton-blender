@@ -19,10 +19,13 @@ from backends.nedo_official import to_blender, to_nedo
 HALF_PRECISION_LAYERS = ("input_encoder", "blocks", "output_norm", "direction_head")
 
 
-def steps_in_frame(frame: int, fps: int, step_rate: int) -> int:
-    """NeDO steps at a fixed rate. Frame rates that don't divide it, such as 24 fps into 300 Hz, alternate between
-    the neighbouring step counts (12 and 13), so simulated time stays exact over the shot."""
-    return (frame + 1) * step_rate // fps - frame * step_rate // fps
+def frame_steps(frame: int, fps: int, step_rate: int) -> list[float]:
+    """Where each solver step of a frame ends, as a fraction of the frame (0 = frame start, 1 = frame end).
+
+    NeDO was trained at a fixed step (1/300 s) and always steps at it. A frame gets the steps whose end time falls
+    inside it, so 24 fps alternates 12 and 13 steps, and each collider position is taken at the step's own time."""
+    first, last = frame * step_rate // fps + 1, (frame + 1) * step_rate // fps
+    return [n * fps / step_rate - frame for n in range(first, last + 1)]
 
 
 def collider_frame(colliders, frame: int) -> np.ndarray:
@@ -91,6 +94,7 @@ class Stepper:
 
     def reset(self) -> None:
         self.frame = 0
+        self.body = None
         self.x, self.v = self.rest.copy(), np.zeros_like(self.rest)
         self.history = self.initial_history(self.mx.array(self.x))
 
@@ -98,11 +102,12 @@ class Stepper:
         """Advance one frame. Bodies are all collider vertices concatenated, in Blender space. Returns per-cloth
         Blender-space positions."""
         body_start, body_end = to_nedo(body_start).astype(np.float32), to_nedo(body_end).astype(np.float32)
-        k = steps_in_frame(self.frame, self.fps, self.step_rate)
+        fractions = frame_steps(self.frame, self.fps, self.step_rate)
         self.frame += 1
-        for i in range(1, k + 1):
-            a = body_start + (body_end - body_start) * np.float32((i - 1) / k)
-            b = body_start + (body_end - body_start) * np.float32(i / k)
+        for w in fractions:
+            a = body_start if self.body is None else self.body
+            b = body_start + (body_end - body_start) * np.float32(w)
+            self.body = b
             previous = self.array(self.x, self.wp.vec3)
             self.geo.prepare_body(previous, a, b)
             nxt, self.history = self.geo.advance(previous, self.x + self.dt * self.v, self.history, self.predict, self.iterations)
