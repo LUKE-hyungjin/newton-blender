@@ -143,7 +143,12 @@ class NewtonSceneSettings(bpy.types.PropertyGroup):
     substeps: bpy.props.IntProperty(name="Substeps", default=5, min=1, description="Solver steps per frame (NeDO uses its own 300 Hz step)")
     iterations: bpy.props.IntProperty(name="Iterations", default=20, min=1, description="Solver iterations per step. Fewer is faster; NeDO needs about 20 where cloth is squeezed between colliders")
     self_contact: bpy.props.BoolProperty(name="Self contact", default=True)
-    cache_dir: bpy.props.StringProperty(name="Cache folder", subtype="DIR_PATH", default="//newton_cache/")
+    cache_dir: bpy.props.StringProperty(
+        name="Cache folder",
+        subtype="DIR_PATH",
+        default="",
+        description="Where bakes are written. Empty: a newton_cache folder next to the .blend file, or the system temp folder if the file isn't saved",
+    )
     status: bpy.props.StringProperty(name="Status", default="")
     cloth_size: bpy.props.FloatProperty(name="Size", default=1.0, min=0.3, soft_max=5.0, unit="LENGTH", description="Width of the sheet that Add Cloth makes")
     cloth_resolution: bpy.props.IntProperty(name="Vertices per Side", default=48, min=8, max=256, description="More vertices give finer folds but simulate slower")
@@ -440,7 +445,12 @@ def export_job(context, live=False):
         iterations=settings.iterations,
         self_contact=settings.self_contact,
     )
-    cache = pathlib.Path(bpy.path.abspath(settings.cache_dir)) if bpy.data.filepath else pathlib.Path(tempfile.gettempdir()) / "newton_cache"
+    if settings.cache_dir:
+        cache = pathlib.Path(bpy.path.abspath(settings.cache_dir))
+    elif bpy.data.filepath:
+        cache = pathlib.Path(bpy.data.filepath).parent / "newton_cache"
+    else:
+        cache = pathlib.Path(tempfile.gettempdir()) / "newton_cache"
     job_dir = cache / f"{'live' if live else 'job'}_{time.strftime('%Y%m%d_%H%M%S')}"
     job_mod.save_job(job_dir, job_mod.Job(job_settings, job_cloths, job_colliders))
     names = [o.name for o in cloths]
