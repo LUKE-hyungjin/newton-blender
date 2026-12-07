@@ -28,12 +28,6 @@ PY="$HOME_DIR/env/bin/python"
 uv pip install --quiet --python "$PY" --index-url https://download.pytorch.org/whl/cu126 torch
 uv pip install --quiet --python "$PY" numpy scipy PyYAML trimesh "newton==1.8.0" "warp-lang @ $WARP_WHEEL"
 
-echo "==> Checking"
-"$PY" - <<'PY'
-import torch, triton, warp as wp, newton
-wp.init()
-assert torch.cuda.is_available(), "torch cannot see the GPU"
-print("  torch", torch.__version__, "CUDA ok:", torch.cuda.get_device_name(0))
-print("  triton", triton.__version__, "| warp", wp.__version__, [str(d) for d in wp.get_devices()], "| newton", newton.__version__)
-PY
+echo "==> Checking (compiles Triton and Warp kernels the first time)"
+"$PY" "$(dirname "$0")/check_cuda_env.py" "$HOME_DIR/nedo"
 echo "Done."

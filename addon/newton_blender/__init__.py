@@ -40,11 +40,17 @@ ADDON_DIR = pathlib.Path(__file__).resolve().parent
 # The add-on is linked from addon/newton_blender in a newton-blender checkout, and the worker lives next to it.
 CHECKOUT = ADDON_DIR.parents[1]
 # Environments made by scripts/setup_mac.sh, relative to the checkout.
-DEFAULT_PYTHONS = {
-    "nedo_metal": ".envs/nedo-metal/.venv/bin/python",
-    "newton_vbd": ".envs/newton/bin/python",
-    "newton_xpbd": ".envs/newton/bin/python",
-}
+if sys.platform == "win32":
+    # Made by scripts/setup_windows_native.ps1.
+    _WINDOWS_PYTHON = ".envs/windows/Scripts/python.exe"
+    DEFAULT_PYTHONS = {"nedo_official": _WINDOWS_PYTHON, "newton_vbd": _WINDOWS_PYTHON, "newton_xpbd": _WINDOWS_PYTHON}
+else:
+    DEFAULT_PYTHONS = {
+        "nedo_metal": ".envs/nedo-metal/.venv/bin/python",
+        "newton_vbd": ".envs/newton/bin/python",
+        "newton_xpbd": ".envs/newton/bin/python",
+    }
+DEFAULT_NEDO_ROOT = ".envs/nedo"
 
 
 def prefs():
@@ -66,7 +72,8 @@ def worker_python(solver):
     default = repo_root() / DEFAULT_PYTHONS.get(solver, "missing")
     if default.exists():
         return str(default)
-    raise ValueError(f"No Python environment for {solver}. Run scripts/setup_mac.sh, or set one in the add-on preferences")
+    setup = "scripts/setup_windows_native.ps1" if sys.platform == "win32" else "scripts/setup_mac.sh"
+    raise ValueError(f"No Python environment for {solver}. Run {setup}, or set one in the add-on preferences")
 
 
 # Inside WSL, scripts/setup_wsl.sh puts one environment and the official NeDO code under ~/.newton-blender.
@@ -98,6 +105,8 @@ def worker_command(solver, script, job_dir):
     env = dict(os.environ)
     if p.nedo_root:
         env["NEDO_ROOT"] = bpy.path.abspath(p.nedo_root)
+    elif (repo_root() / DEFAULT_NEDO_ROOT).exists():
+        env["NEDO_ROOT"] = str(repo_root() / DEFAULT_NEDO_ROOT)
     return [worker_python(solver), str(worker), str(job_dir)], env
 
 
@@ -112,8 +121,8 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
     python_newton_xpbd: bpy.props.StringProperty(name="Python for Newton XPBD", subtype="FILE_PATH", description="Same environment as Newton VBD")
     use_wsl: bpy.props.BoolProperty(
         name="Run workers in WSL",
-        default=sys.platform == "win32",
-        description="Start solvers inside WSL2 (Linux on Windows), where the official NeDO code and CUDA run. Blender stays on Windows",
+        default=False,
+        description="Start solvers inside WSL2 (Linux on Windows). scripts/setup_windows.ps1 turns this on; the native setup leaves it off",
     )
     wsl_distro: bpy.props.StringProperty(name="WSL distribution", description="Empty uses the default distribution")
 

@@ -30,7 +30,7 @@ foreach ($v in $Versions) {
     New-Item -ItemType Junction -Path $Link -Target $Addon | Out-Null
     Write-Host "  linked into Blender $($v.Name)"
 }
-$Enable = "import addon_utils, bpy; addon_utils.disable('newton_blender', default_set=True); addon_utils.enable('bl_ext.user_default.newton_blender', default_set=True, persistent=True); bpy.ops.wm.save_userpref()"
+$Enable = "import addon_utils, bpy; addon_utils.disable('newton_blender', default_set=True); addon_utils.enable('bl_ext.user_default.newton_blender', default_set=True, persistent=True); bpy.context.preferences.addons['bl_ext.user_default.newton_blender'].preferences.use_wsl = True; bpy.ops.wm.save_userpref()"
 Get-ChildItem "$env:ProgramFiles\Blender Foundation\*\blender.exe" -ErrorAction SilentlyContinue | ForEach-Object {
     & $_.FullName -b --python-expr $Enable *> $null
     Write-Host "  enabled in $($_.FullName)"
