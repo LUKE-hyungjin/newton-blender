@@ -83,7 +83,7 @@ On a simple drape Blender is faster. NeDO helps with dense cloth and stacked lay
 | M3 Pro (Metal) | one sheet over Suzanne, NeDO Live in the Blender UI | 125 ms |
 | RTX A4000 (CUDA, Windows) | same, NeDO Live in the Blender UI | 24 ms |
 
-Live is interactive, not real time: on the Mac a frame of motion takes about 5x longer to compute than to play.
+Live is interactive, not real time: at 60 fps a frame of motion takes about 7x longer to compute than to play on the M3 Pro, and about 1.4x on the RTX A4000.
 
 ## Limitations
 
