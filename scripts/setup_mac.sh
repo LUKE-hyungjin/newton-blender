@@ -44,7 +44,7 @@ for dir in "$HOME/Library/Application Support/Blender"/*/; do
 done
 for app in ${BLENDER:-/Applications/Blender*.app/Contents/MacOS/Blender}; do
 	[ -x "$app" ] || continue
-	"$app" -b --python-expr "import addon_utils, bpy; addon_utils.enable('bl_ext.user_default.newton_blender', default_set=True, persistent=True); bpy.ops.wm.save_userpref()" >/dev/null 2>&1 \
+	"$app" -b --python-expr "import addon_utils, bpy; addon_utils.disable('newton_blender', default_set=True); addon_utils.enable('bl_ext.user_default.newton_blender', default_set=True, persistent=True); bpy.ops.wm.save_userpref()" >/dev/null 2>&1 \
 		&& echo "  enabled in $app" \
 		|| echo "  could not enable in $app; use Edit > Preferences > Add-ons > Newton Blender"
 done
