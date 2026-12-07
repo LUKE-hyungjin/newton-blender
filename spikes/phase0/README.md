@@ -6,6 +6,8 @@ These are throwaway scripts that answer four questions before the real build. Me
 
 Yes. `newton==1.8.0` and `warp-lang==1.20.0` are installed with `uv pip install --target .blender_site` and appended to `sys.path`. Blender's own numpy is used. `check_import.py` prints the versions.
 
+`newton==1.9.0rc1` (requires warp-lang>=1.19) also works. The same bake runs at 307 ms per frame median. The numbers differ slightly from 1.8 (max edge stretch 1.050 vs 1.047), as expected from solver changes between releases.
+
 ## 2. Can a Blender mesh be simulated with Newton and played back in Blender?
 
 Yes. `bake_vbd_drape.py` builds a 49x49 grid and a sphere in Blender and runs `SolverVBD` on the CPU for 120 frames (10 substeps, 10 iterations each). It writes a PC2 file and attaches it with a Mesh Cache modifier.

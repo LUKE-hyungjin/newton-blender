@@ -1,4 +1,4 @@
-.blender_site/
+.blender_site*/
 __pycache__/
 *.pc2
 out/
