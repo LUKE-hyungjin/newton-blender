@@ -217,7 +217,7 @@ def frame_renderer(clip):
         objs = scene.objects
         sheets = [objs[f"Cloth{i}"] for i in range(3)]
         # The add-on is not loaded here, so its collider role is unreadable: name the collider objects instead.
-        hide = [objs["SuzanneCollider"], objs["Ground"]]
+        hide = [objs["Suzanne_collider"], objs["Ground"]]
         cam = studio(objs["Suzanne"], sheets, hide, floor_z=0.0)
         n = CLIPS[clip][1]
 
