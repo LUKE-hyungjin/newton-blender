@@ -14,6 +14,7 @@ import numpy as np
 
 SOLVER_ITEMS = [
     ("nedo_official", "NeDO (official code)", "Official NeDO code. CUDA: full self-contact. CPU: body contact only"),
+    ("nedo_metal", "NeDO (NeDO-Metal, Apple GPU)", "MLX + Metal NeDO port with self-contact. Metal only"),
     ("nedo_warp", "NeDO (Warp port)", "Warp-only NeDO port for CPU, Metal and CUDA (in progress)"),
     ("newton_vbd", "Newton VBD", "Newton's Vertex Block Descent cloth solver"),
 ]

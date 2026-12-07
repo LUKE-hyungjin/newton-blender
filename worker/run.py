@@ -35,6 +35,8 @@ def main(job_dir: pathlib.Path) -> int:
             from backends import newton_vbd as backend
         elif job.settings.solver == "nedo_official":
             from backends import nedo_official as backend
+        elif job.settings.solver == "nedo_metal":
+            from backends import nedo_metal as backend
         else:
             raise NotImplementedError(f"solver {job.settings.solver!r} is not available yet")
         results = backend.run(job, progress)

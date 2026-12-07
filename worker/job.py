@@ -21,7 +21,7 @@ import pathlib
 
 import numpy as np
 
-SOLVERS = ("newton_vbd", "nedo_official", "nedo_warp")
+SOLVERS = ("newton_vbd", "nedo_official", "nedo_metal", "nedo_warp")
 DEVICES = ("cpu", "metal", "cuda")
 
 
