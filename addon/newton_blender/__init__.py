@@ -264,6 +264,10 @@ def preflight(context):
     errors, warnings = [], []
     if settings.device not in SUPPORTED_DEVICES[settings.solver]:
         errors.append(f"This solver runs on {', '.join(SUPPORTED_DEVICES[settings.solver])}. Change Device")
+    elif settings.device == "metal" and sys.platform != "darwin":
+        errors.append("Metal is the Apple GPU and only exists on Macs. Choose CUDA (NVIDIA GPU) as the Device")
+    elif settings.device == "cuda" and sys.platform == "darwin":
+        errors.append("Macs have no NVIDIA GPU. Choose Metal as the Device, or bake on a PC with Export Job")
     cloths, colliders = scene_objects(scene)
     counts = type_counts(scene)
     for kind in counts:
