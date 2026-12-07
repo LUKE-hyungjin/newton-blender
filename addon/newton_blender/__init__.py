@@ -14,15 +14,16 @@ import bpy
 import numpy as np
 
 SOLVER_ITEMS = [
-    ("nedo_official", "NeDO (official code)", "Official NeDO code. CUDA: full self-contact. CPU: body contact only"),
-    ("nedo_metal", "NeDO (NeDO-Metal, Apple GPU)", "MLX + Metal NeDO port with self-contact. Metal only"),
-    ("nedo_warp", "NeDO (Warp port)", "Warp-only NeDO port for CPU, Metal and CUDA (in progress)"),
-    ("newton_vbd", "Newton VBD", "Newton's Vertex Block Descent cloth solver"),
+    # Blender saves enums by number, so each item keeps a fixed number when the list changes.
+    ("nedo_metal", "NeDO (Apple GPU)", "NeDO through NeDO-Metal, an MLX + Metal port. Metal only", "", 1),
+    ("nedo_official", "NeDO (NVIDIA GPU)", "The official NeDO code. CUDA on Linux or WSL2 only", "", 0),
+    ("newton_vbd", "Newton VBD", "Newton's Vertex Block Descent cloth solver", "", 3),
 ]
+SUPPORTED_DEVICES = {"nedo_metal": ("metal",), "nedo_official": ("cuda",), "newton_vbd": ("cpu", "metal", "cuda")}
 DEVICE_ITEMS = [
-    ("cpu", "CPU", "Run on the CPU"),
-    ("metal", "Metal (Apple GPU)", "Run on the Apple GPU through warp-metal (experimental)"),
-    ("cuda", "CUDA (NVIDIA GPU)", "Run on an NVIDIA GPU"),
+    ("cpu", "CPU", "Run on the CPU", "", 0),
+    ("metal", "Metal (Apple GPU)", "Run on the Apple GPU", "", 1),
+    ("cuda", "CUDA (NVIDIA GPU)", "Run on an NVIDIA GPU", "", 2),
 ]
 
 
@@ -38,16 +39,15 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
     python_newton_vbd: bpy.props.StringProperty(name="Python for Newton VBD", subtype="FILE_PATH", description="Environment with newton and warp (plus warp-metal for Metal)")
     python_nedo_official: bpy.props.StringProperty(name="Python for NeDO (official)", subtype="FILE_PATH", description="Environment with torch and the official NeDO code (Linux + CUDA for self-contact)")
     python_nedo_metal: bpy.props.StringProperty(name="Python for NeDO-Metal", subtype="FILE_PATH", description="NeDO-Metal's uv environment")
-    python_nedo_warp: bpy.props.StringProperty(name="Python for NeDO (Warp port)", subtype="FILE_PATH")
 
     def draw(self, context):
-        for name in ("repo_root", "nedo_root", "python_newton_vbd", "python_nedo_official", "python_nedo_metal", "python_nedo_warp"):
+        for name in ("repo_root", "nedo_root", "python_newton_vbd", "python_nedo_official", "python_nedo_metal"):
             self.layout.prop(self, name)
 
 
 class NewtonSceneSettings(bpy.types.PropertyGroup):
-    solver: bpy.props.EnumProperty(name="Solver", items=SOLVER_ITEMS, default="nedo_official")
-    device: bpy.props.EnumProperty(name="Device", items=DEVICE_ITEMS, default="cpu")
+    solver: bpy.props.EnumProperty(name="Solver", items=SOLVER_ITEMS, default="nedo_metal")
+    device: bpy.props.EnumProperty(name="Device", items=DEVICE_ITEMS, default="metal")
     substeps: bpy.props.IntProperty(name="Substeps", default=5, min=1, description="Solver steps per frame (NeDO uses its own 300 Hz step)")
     iterations: bpy.props.IntProperty(name="Iterations", default=10, min=1)
     self_contact: bpy.props.BoolProperty(name="Self contact", default=True)
@@ -109,6 +109,8 @@ def export_job(context):
     scene, settings, p = context.scene, context.scene.newton, prefs()
     if not p.repo_root:
         raise ValueError("Set the newton-blender checkout in the add-on preferences")
+    if settings.device not in SUPPORTED_DEVICES[settings.solver]:
+        raise ValueError(f"{settings.solver} runs on {', '.join(SUPPORTED_DEVICES[settings.solver])}, not {settings.device}")
     job_mod = import_job_module(p.repo_root)
     cloths = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "CLOTH"]
     colliders = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "COLLIDER"]
@@ -284,6 +286,8 @@ class NEWTON_PT_panel(bpy.types.Panel):
         layout, settings = self.layout, context.scene.newton
         layout.prop(settings, "solver")
         layout.prop(settings, "device")
+        if settings.device not in SUPPORTED_DEVICES[settings.solver]:
+            layout.label(text=f"This solver runs on: {', '.join(SUPPORTED_DEVICES[settings.solver])}", icon="ERROR")
         row = layout.row()
         row.prop(settings, "iterations")
         row.prop(settings, "substeps")

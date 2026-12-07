@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Backend that drives the official NeDO code (github.com/zhojyu/nedo) unmodified on CUDA, or with
-spikes/phase0/nedo/cpu.patch applied on CPU. Set NEDO_ROOT to the checkout.
-
-On CPU the official cloth-cloth detector (Triton) is unavailable, so self-contact and DAT are off there.
+"""Backend that drives the official NeDO code (github.com/zhojyu/nedo) unmodified, on CUDA under Linux or WSL2.
+Set NEDO_ROOT to the checkout. Its cloth-cloth contact search is written in Triton, so it needs an NVIDIA GPU.
 """
 
 from __future__ import annotations
@@ -36,18 +34,17 @@ def run(job, progress) -> list[np.ndarray]:
     from nedo.state import Control, State
 
     s = job.settings
-    cuda = s.device == "cuda"
-    if s.device == "metal":
-        raise ValueError("the official NeDO code has no Metal path; use the nedo_warp solver for Metal")
-    device = torch.device("cuda" if cuda else "cpu")
-    self_contact = s.self_contact and cuda
+    if s.device != "cuda":
+        raise ValueError(f"the official NeDO code runs on CUDA only, not {s.device}; use nedo_metal on a Mac")
+    device = torch.device("cuda")
+    self_contact = s.self_contact
 
     config = load_config(root / "config.yaml")
     physics = config.physics if self_contact else replace(config.physics, cloth_contact_stiffness=0.0)
     config = replace(
         config,
         physics=physics,
-        solver=replace(config.solver, iterations=s.iterations, cuda_graph=cuda, dat=self_contact, reuse_contacts=self_contact),
+        solver=replace(config.solver, iterations=s.iterations, cuda_graph=True, dat=self_contact, reuse_contacts=self_contact),
     )
     steps_per_frame = round(1.0 / (s.fps * config.physics.dt))
     if abs(steps_per_frame * s.fps * config.physics.dt - 1.0) > 1e-6:
