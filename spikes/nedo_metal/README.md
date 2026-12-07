@@ -22,7 +22,7 @@ You need an Apple Silicon Mac with macOS 14 or later, and [uv](https://docs.astr
 	uv sync --locked --python 3.12 --extra garments --extra intersections
 	```
 
-3. Use `spikes/nedo_metal/vendor/.venv/bin/python` as the worker Python. In the add-on, set it as **Python for NeDO-Metal**. For the demo, set it as `NEWTON_PYTHON`.
+3. Use `spikes/nedo_metal/vendor/.venv/bin/python` as the worker Python, or run `scripts/setup_mac.sh`, which makes the same environment in `.envs/nedo-metal`.
 
 ## Patches
 

@@ -19,8 +19,14 @@ SOLVER_ITEMS = [
     ("nedo_metal", "NeDO (Apple GPU)", "NeDO through NeDO-Metal, an MLX + Metal port. Metal only", "", 1),
     ("nedo_official", "NeDO (NVIDIA GPU)", "The official NeDO code. CUDA on Linux or WSL2 only", "", 0),
     ("newton_vbd", "Newton VBD", "Newton's Vertex Block Descent cloth solver", "", 3),
+    ("newton_xpbd", "Newton XPBD (experimental)", "Newton's XPBD solver with spring cloth. Stretchy: Newton 1.8's XPBD springs diverge when stiffer", "", 4),
 ]
-SUPPORTED_DEVICES = {"nedo_metal": ("metal",), "nedo_official": ("cuda",), "newton_vbd": ("cpu", "metal", "cuda")}
+SUPPORTED_DEVICES = {
+    "nedo_metal": ("metal",),
+    "nedo_official": ("cuda",),
+    "newton_vbd": ("cpu", "metal", "cuda"),
+    "newton_xpbd": ("cpu", "metal", "cuda"),
+}
 DEVICE_ITEMS = [
     ("cpu", "CPU", "Run on the CPU", "", 0),
     ("metal", "Metal (Apple GPU)", "Run on the Apple GPU", "", 1),
@@ -32,7 +38,11 @@ ADDON_DIR = pathlib.Path(__file__).resolve().parent
 # The add-on is linked from addon/newton_blender in a newton-blender checkout, and the worker lives next to it.
 CHECKOUT = ADDON_DIR.parents[1]
 # Environments made by scripts/setup_mac.sh, relative to the checkout.
-DEFAULT_PYTHONS = {"nedo_metal": ".envs/nedo-metal/.venv/bin/python"}
+DEFAULT_PYTHONS = {
+    "nedo_metal": ".envs/nedo-metal/.venv/bin/python",
+    "newton_vbd": ".envs/newton/bin/python",
+    "newton_xpbd": ".envs/newton/bin/python",
+}
 NEDO_STEP_RATE = 300
 
 
@@ -66,9 +76,11 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
     python_newton_vbd: bpy.props.StringProperty(name="Python for Newton VBD", subtype="FILE_PATH", description="Environment with newton and warp (plus warp-metal for Metal)")
     python_nedo_official: bpy.props.StringProperty(name="Python for NeDO (official)", subtype="FILE_PATH", description="Environment with torch and the official NeDO code (Linux + CUDA for self-contact)")
     python_nedo_metal: bpy.props.StringProperty(name="Python for NeDO-Metal", subtype="FILE_PATH", description="NeDO-Metal's uv environment")
+    python_newton_xpbd: bpy.props.StringProperty(name="Python for Newton XPBD", subtype="FILE_PATH", description="Same environment as Newton VBD")
 
     def draw(self, context):
-        for name in ("repo_root", "nedo_root", "python_newton_vbd", "python_nedo_official", "python_nedo_metal"):
+        self.layout.label(text="Leave these empty to use the checkout and the environments made by scripts/setup_mac.sh")
+        for name in ("repo_root", "nedo_root", "python_nedo_metal", "python_newton_vbd", "python_newton_xpbd", "python_nedo_official"):
             self.layout.prop(self, name)
 
 
@@ -110,7 +122,7 @@ def triangles(obj, depsgraph, evaluated):
 
 
 def pinned_indices(obj):
-    group = obj.vertex_groups.get("Pin")
+    group = obj.vertex_groups.get(obj.newton_pin_group)
     if group is None:
         return np.zeros(0, np.int32)
     return np.array([v.index for v in obj.data.vertices if any(g.group == group.index and g.weight > 0.5 for g in v.groups)], np.int32)
@@ -275,7 +287,7 @@ class NEWTON_OT_make_collider(bpy.types.Operator):
 class NEWTON_OT_pin_selected(bpy.types.Operator):
     bl_idname = "newton.pin_selected"
     bl_label = "Pin Selected Vertices"
-    bl_description = "In Edit Mode, hold the selected cloth vertices in place (adds them to the 'Pin' vertex group)"
+    bl_description = "In Edit Mode, hold the selected cloth vertices in place (adds them to the cloth's pin group)"
     bl_options = {"REGISTER", "UNDO"}
 
     @classmethod
@@ -285,7 +297,9 @@ class NEWTON_OT_pin_selected(bpy.types.Operator):
     def execute(self, context):
         obj = context.edit_object
         bpy.ops.object.mode_set(mode="OBJECT")
-        group = obj.vertex_groups.get("Pin") or obj.vertex_groups.new(name="Pin")
+        name = obj.newton_pin_group or "Pin"
+        obj.newton_pin_group = name
+        group = obj.vertex_groups.get(name) or obj.vertex_groups.new(name=name)
         selected = [v.index for v in obj.data.vertices if v.select]
         group.add(selected, 1.0, "REPLACE")
         bpy.ops.object.mode_set(mode="EDIT")
@@ -389,6 +403,27 @@ class NEWTON_OT_import_result(bpy.types.Operator):
         return {"FINISHED"}
 
 
+_bake_progress = None
+
+
+class NEWTON_OT_delete_bake(bpy.types.Operator):
+    bl_idname = "newton.delete_bake"
+    bl_label = "Delete Bake"
+    bl_description = "Remove the baked result from the cloth objects. The cache files stay on disk"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        removed = 0
+        for obj in scene_objects(context.scene)[0]:
+            cache = obj.modifiers.get("NewtonCache")
+            if cache:
+                obj.modifiers.remove(cache)
+                removed += 1
+        context.scene.newton.status = ""
+        self.report({"INFO"}, f"Removed the bake from {removed} cloth object" + ("" if removed == 1 else "s"))
+        return {"FINISHED"}
+
+
 class NEWTON_OT_bake(bpy.types.Operator):
     bl_idname = "newton.bake"
     bl_label = "Bake"
@@ -420,9 +455,12 @@ class NEWTON_OT_bake(bpy.types.Operator):
         log = open(job_dir / "worker.log", "w")
         NEWTON_OT_bake._process = subprocess.Popen([python, str(run_py), str(job_dir)], env=env, stdout=log, stderr=subprocess.STDOUT)
         self.job_dir, self.cloth_names, self.job_mod = job_dir, cloth_names, job_mod
-        settings.status = f"Running {settings.solver} on {settings.device}..."
+        settings.status = ""
+        global _bake_progress
+        _bake_progress = {"frame": 0, "frames": context.scene.frame_end - context.scene.frame_start, "ms": 0.0}
         if self.wait:
             NEWTON_OT_bake._process.wait()
+            _bake_progress = None
             progress = job_mod.read_progress(job_dir) or {}
             if progress.get("status") != "done":
                 print(progress.get("error") or (job_dir / "worker.log").read_text()[-2000:])
@@ -433,6 +471,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
             return {"FINISHED"}
         self._timer = context.window_manager.event_timer_add(0.5, window=context.window)
         context.window_manager.modal_handler_add(self)
+        context.window_manager.progress_begin(0, _bake_progress["frames"])
         return {"RUNNING_MODAL"}
 
     def modal(self, context, event):
@@ -444,7 +483,8 @@ class NEWTON_OT_bake(bpy.types.Operator):
         progress = self.job_mod.read_progress(self.job_dir) or {}
         settings = context.scene.newton
         if progress.get("status") == "running":
-            settings.status = f"Frame {progress['frame']}/{progress['frames']}, {progress['ms_per_frame']:.0f} ms/frame"
+            _bake_progress.update(frame=progress["frame"], ms=progress["ms_per_frame"])
+            context.window_manager.progress_update(progress["frame"])
         if NEWTON_OT_bake._process.poll() is None:
             for area in context.screen.areas:
                 area.tag_redraw()
@@ -458,6 +498,9 @@ class NEWTON_OT_bake(bpy.types.Operator):
         return self.finish(context, f"Done, {progress['ms_per_frame']:.0f} ms/frame")
 
     def finish(self, context, status):
+        global _bake_progress
+        _bake_progress = None
+        context.window_manager.progress_end()
         context.window_manager.event_timer_remove(self._timer)
         context.scene.newton.status = status
         for area in context.screen.areas:
@@ -466,7 +509,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
 
 
 
-LIVE_SOLVERS = ("nedo_metal",)
+LIVE_SOLVERS = ("nedo_metal", "newton_vbd", "newton_xpbd")
 
 
 class LiveSession:
@@ -630,7 +673,149 @@ class NEWTON_OT_live(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class NEWTON_PT_panel(bpy.types.Panel):
+def has_bake(scene):
+    return any(o.modifiers.get("NewtonCache") for o in scene_objects(scene)[0])
+
+
+def draw_solver(layout, settings):
+    layout.prop(settings, "solver")
+    layout.prop(settings, "device")
+    if settings.device not in SUPPORTED_DEVICES[settings.solver]:
+        layout.label(text=f"This solver runs on {', '.join(SUPPORTED_DEVICES[settings.solver])}", icon="ERROR")
+
+
+def draw_run(layout, context):
+    """Bake and Live controls, shared by the Scene properties and the sidebar."""
+    scene, settings = context.scene, context.scene.newton
+    if _bake_progress is not None:
+        done = _bake_progress["frame"] / max(_bake_progress["frames"], 1)
+        layout.progress(factor=done, text=f"Baking frame {_bake_progress['frame']}/{_bake_progress['frames']}, {_bake_progress['ms']:.0f} ms/frame. Esc stops")
+        return
+    if _live is not None:
+        layout.label(text="Live: press Play and move colliders", icon="REC")
+        row = layout.row(align=True)
+        row.operator(NEWTON_OT_live.bl_idname, text="Stop and Keep", icon="CHECKMARK").stop = True
+        op = row.operator(NEWTON_OT_live.bl_idname, text="Discard", icon="X")
+        op.stop, op.keep = True, False
+        if _live.error:
+            layout.label(text=_live.error, icon="ERROR")
+        return
+    col = layout.column(align=True)
+    col.scale_y = 1.3
+    row = col.row(align=True)
+    row.operator(NEWTON_OT_bake.bl_idname, text="Bake", icon="FILE_CACHE")
+    sub = row.row(align=True)
+    sub.enabled = has_bake(scene)
+    sub.operator(NEWTON_OT_delete_bake.bl_idname, text="Delete Bake", icon="TRASH")
+    live = col.row(align=True)
+    live.enabled = settings.solver in LIVE_SOLVERS
+    live.operator(NEWTON_OT_live.bl_idname, text="Live", icon="PLAY")
+    if settings.status:
+        layout.label(text=settings.status)
+
+
+class NEWTON_PT_object(bpy.types.Panel):
+    """Per-object role, in Properties > Physics, next to Blender's own Cloth and Collision."""
+
+    bl_label = "Newton"
+    bl_space_type = "PROPERTIES"
+    bl_region_type = "WINDOW"
+    bl_context = "physics"
+
+    @classmethod
+    def poll(cls, context):
+        return context.object is not None and context.object.type == "MESH"
+
+    def draw(self, context):
+        obj, layout = context.object, self.layout
+        layout.row().prop(obj, "newton_role", expand=True)
+        if obj.parent and obj.name.endswith("_collider") and obj.newton_role == "COLLIDER":
+            layout.label(text=f"Closed stand-in that follows '{obj.parent.name}'", icon="LINKED")
+        elif obj.newton_role == "CLOTH":
+            col = layout.column()
+            col.prop_search(obj, "newton_pin_group", obj, "vertex_groups", text="Pin Group")
+            col.operator(NEWTON_OT_pin_selected.bl_idname, icon="PINNED")
+            r = mesh_report(obj)
+            col.label(text=f"{r['verts']} vertices, {r['mean_edge'] * 100:.1f} cm edges, {max(obj.dimensions):.2f} m across")
+        elif obj.newton_role == "COLLIDER":
+            r = mesh_report(obj, context.evaluated_depsgraph_get())
+            if r["boundary"] or r["nonmanifold"]:
+                layout.label(text="Open mesh. NeDO needs a closed collider", icon="ERROR")
+                layout.operator(NEWTON_OT_make_collider.bl_idname, text="Add Closed Stand-in", icon="MOD_REMESH")
+            else:
+                layout.label(text="Closed mesh", icon="CHECKMARK")
+
+
+class NEWTON_PT_scene(bpy.types.Panel):
+    """Solver-wide settings and the bake, in Properties > Scene."""
+
+    bl_label = "Newton Simulation"
+    bl_space_type = "PROPERTIES"
+    bl_region_type = "WINDOW"
+    bl_context = "scene"
+
+    def draw(self, context):
+        layout, settings = self.layout, context.scene.newton
+        layout.use_property_split = True
+        draw_solver(layout, settings)
+        cloths, colliders = scene_objects(context.scene)
+        layout.label(text=f"{len(cloths)} cloth, {len(colliders)} collider" + ("" if len(colliders) == 1 else "s"), icon="OUTLINER_OB_MESH")
+
+
+class NEWTON_PT_scene_quality(bpy.types.Panel):
+    bl_label = "Quality"
+    bl_parent_id = "NEWTON_PT_scene"
+    bl_space_type = "PROPERTIES"
+    bl_region_type = "WINDOW"
+    bl_context = "scene"
+
+    def draw(self, context):
+        layout, settings = self.layout, context.scene.newton
+        layout.use_property_split = True
+        layout.prop(settings, "iterations")
+        if settings.solver.startswith("newton"):
+            layout.prop(settings, "substeps")
+        if settings.solver != "nedo_metal":
+            layout.prop(settings, "self_contact")
+
+
+class NEWTON_PT_scene_cache(bpy.types.Panel):
+    bl_label = "Cache"
+    bl_parent_id = "NEWTON_PT_scene"
+    bl_space_type = "PROPERTIES"
+    bl_region_type = "WINDOW"
+    bl_context = "scene"
+
+    def draw(self, context):
+        layout, scene = self.layout, context.scene
+        col = layout.column(align=True)
+        col.use_property_split = True
+        col.prop(scene, "frame_start", text="Simulation Start")
+        col.prop(scene, "frame_end", text="End")
+        col.prop(scene.newton, "cache_dir")
+        if not bpy.data.filepath:
+            layout.label(text="Save the file to keep caches next to it", icon="INFO")
+        draw_run(layout, context)
+
+
+class NEWTON_PT_scene_advanced(bpy.types.Panel):
+    bl_label = "Run Elsewhere"
+    bl_parent_id = "NEWTON_PT_scene"
+    bl_space_type = "PROPERTIES"
+    bl_region_type = "WINDOW"
+    bl_context = "scene"
+    bl_options = {"DEFAULT_CLOSED"}
+
+    def draw(self, context):
+        self.layout.label(text="Bake on another machine, such as an NVIDIA PC")
+        row = self.layout.row(align=True)
+        row.operator(NEWTON_OT_export_job.bl_idname, icon="EXPORT")
+        row.operator(NEWTON_OT_import_result.bl_idname, icon="IMPORT")
+
+
+class NEWTON_PT_sidebar(bpy.types.Panel):
+    """Quick setup and run in the 3D Viewport sidebar, so nothing has to be selected first."""
+
     bl_label = "Newton"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
@@ -638,59 +823,35 @@ class NEWTON_PT_panel(bpy.types.Panel):
 
     def draw(self, context):
         layout, settings = self.layout, context.scene.newton
-
-        box = layout.box()
-        box.label(text="1. Scene", icon="SCENE_DATA")
-        row = box.row(align=True)
-        row.operator(NEWTON_OT_add_cloth.bl_idname, icon="MOD_CLOTH")
-        row.operator(NEWTON_OT_make_collider.bl_idname, icon="MOD_PHYSICS")
-        box.operator(NEWTON_OT_pin_selected.bl_idname, icon="PINNED")
+        col = layout.column(align=True)
+        col.operator(NEWTON_OT_add_cloth.bl_idname, icon="MOD_CLOTH")
+        col.operator(NEWTON_OT_make_collider.bl_idname, text="Make Selected Collider", icon="MOD_PHYSICS")
         obj = context.active_object
         if obj is not None and obj.type == "MESH":
-            box.prop(obj, "newton_role", text=f"{obj.name} role")
-        cloths, colliders = scene_objects(context.scene)
-        box.label(text=f"{len(cloths)} cloth, {len(colliders)} collider" + ("" if len(colliders) == 1 else "s"))
-
-        box = layout.box()
-        box.label(text="2. Solver", icon="PHYSICS")
-        box.prop(settings, "solver", text="")
-        box.prop(settings, "device")
-        if settings.device not in SUPPORTED_DEVICES[settings.solver]:
-            box.label(text=f"Runs on: {', '.join(SUPPORTED_DEVICES[settings.solver])}", icon="ERROR")
-        box.prop(settings, "iterations")
-        if settings.solver == "newton_vbd":
-            box.prop(settings, "substeps")
-        if settings.solver != "nedo_metal":
-            box.prop(settings, "self_contact")
-
-        box = layout.box()
-        box.label(text="3. Run", icon="PLAY")
-        if _live is None:
-            row = box.row(align=True)
-            row.scale_y = 1.4
-            row.operator(NEWTON_OT_live.bl_idname, text="Live", icon="PLAY")
-            row.operator(NEWTON_OT_bake.bl_idname, text="Bake", icon="FILE_CACHE")
-        else:
-            box.label(text="Press Play. Move colliders while it plays", icon="INFO")
-            row = box.row(align=True)
-            row.operator(NEWTON_OT_live.bl_idname, text="Stop and keep", icon="CHECKMARK").stop = True
-            op = row.operator(NEWTON_OT_live.bl_idname, text="Discard", icon="X")
-            op.stop, op.keep = True, False
-            if _live.error:
-                box.label(text=_live.error, icon="ERROR")
-        if settings.status:
-            box.label(text=settings.status)
-
-        header, body = layout.panel("newton_advanced", default_closed=True)
-        header.label(text="Advanced")
-        if body:
-            body.prop(settings, "cache_dir")
-            row = body.row(align=True)
-            row.operator(NEWTON_OT_export_job.bl_idname, icon="EXPORT")
-            row.operator(NEWTON_OT_import_result.bl_idname, icon="IMPORT")
+            layout.prop(obj, "newton_role", text="Role")
+        layout.separator()
+        draw_solver(layout, settings)
+        draw_run(layout, context)
 
 
-CLASSES = (NewtonBlenderPreferences, NewtonSceneSettings, NEWTON_OT_add_cloth, NEWTON_OT_make_collider, NEWTON_OT_pin_selected, NEWTON_OT_export_job, NEWTON_OT_import_result, NEWTON_OT_bake, NEWTON_OT_live, NEWTON_PT_panel)
+CLASSES = (
+    NewtonBlenderPreferences,
+    NewtonSceneSettings,
+    NEWTON_OT_add_cloth,
+    NEWTON_OT_make_collider,
+    NEWTON_OT_pin_selected,
+    NEWTON_OT_export_job,
+    NEWTON_OT_import_result,
+    NEWTON_OT_delete_bake,
+    NEWTON_OT_bake,
+    NEWTON_OT_live,
+    NEWTON_PT_object,
+    NEWTON_PT_scene,
+    NEWTON_PT_scene_quality,
+    NEWTON_PT_scene_cache,
+    NEWTON_PT_scene_advanced,
+    NEWTON_PT_sidebar,
+)
 
 
 def register():
@@ -698,6 +859,7 @@ def register():
         bpy.utils.register_class(cls)
     bpy.types.Scene.newton = bpy.props.PointerProperty(type=NewtonSceneSettings)
     bpy.types.Object.newton_role = bpy.props.EnumProperty(name="Newton role", items=ROLE_ITEMS)
+    bpy.types.Object.newton_pin_group = bpy.props.StringProperty(name="Pin Group", default="Pin", description="Vertex group whose vertices stay where they are")
 
 
 def unregister():
@@ -707,6 +869,7 @@ def unregister():
         _live = None
     if _live_frame_handler in bpy.app.handlers.frame_change_post:
         bpy.app.handlers.frame_change_post.remove(_live_frame_handler)
+    del bpy.types.Object.newton_pin_group
     del bpy.types.Object.newton_role
     del bpy.types.Scene.newton
     for cls in reversed(CLASSES):

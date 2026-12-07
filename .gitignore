@@ -7,3 +7,4 @@ spikes/phase0/*/vendor/
 spikes/phase0/*/.venv/
 spikes/nedo_metal/vendor/
 *.npy
+.envs/

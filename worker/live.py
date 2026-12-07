@@ -23,7 +23,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from job import load_job
 
-STEPPERS = {"nedo_metal": "backends.nedo_metal"}
+STEPPERS = {"nedo_metal": "backends.nedo_metal", "newton_vbd": "backends.newton_cloth", "newton_xpbd": "backends.newton_cloth"}
 
 
 def read_exact(stream, n: int) -> bytes:
