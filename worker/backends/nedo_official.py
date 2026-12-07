@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Backend that drives the official NeDO code (github.com/zhojyu/nedo) unmodified, on CUDA under Linux or WSL2.
-Set NEDO_ROOT to the checkout. Its cloth-cloth contact search is written in Triton, so it needs an NVIDIA GPU.
+"""Backend that drives the official NeDO code (github.com/zhojyu/nedo) unmodified, on CUDA: natively on Windows with
+triton-windows, or under WSL2. Set NEDO_ROOT to the checkout. Its cloth-cloth contact search is written in Triton, so it
+needs an NVIDIA GPU.
 """
 
 from __future__ import annotations
@@ -36,6 +37,8 @@ class Stepper:
     end of the frame. Used by both the batch bake and the live worker."""
 
     def __init__(self, job):
+        if not os.environ.get("NEDO_ROOT"):
+            raise ValueError("set NEDO_ROOT to the official NeDO checkout (the setup scripts put it in .envs/nedo)")
         root = pathlib.Path(os.environ["NEDO_ROOT"]).expanduser().resolve()
         sys.path.insert(0, str(root))
         import torch

@@ -4,7 +4,8 @@
 Build and bake headless:
     Blender -b --factory-startup --python demo/suzanne_drape.py -- <solver> <device> <out.blend> [frames]
 <solver> is nedo or newton_vbd. For nedo, device metal runs NeDO-Metal and cuda the official NeDO.
-Environment: NEWTON_PYTHON (worker Python), NEDO_ROOT (official NeDO checkout, for NeDO on CUDA).
+Optional environment: NEWTON_PYTHON (worker Python) and NEDO_ROOT (official NeDO checkout); by default the add-on
+uses what the setup script made.
 The add-on must be installed as the extension bl_ext.user_default.newton_blender.
 """
 
@@ -30,7 +31,8 @@ settings.solver, settings.device = solver, device
 p = bpy.context.preferences.addons[ADDON].preferences
 p.repo_root = str(REPO)
 p.nedo_root = os.environ.get("NEDO_ROOT", "")
-setattr(p, f"python_{sys.modules[ADDON].backend(settings)}", os.environ["NEWTON_PYTHON"])
+if "NEWTON_PYTHON" in os.environ:
+    setattr(p, f"python_{sys.modules[ADDON].backend(settings)}", os.environ["NEWTON_PYTHON"])
 scene.frame_start, scene.frame_end, scene.render.fps = 1, 1 + frames, 60
 
 

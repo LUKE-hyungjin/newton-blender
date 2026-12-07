@@ -27,7 +27,6 @@ STEPPERS = {
     "nedo_metal": "backends.nedo_metal",
     "nedo_official": "backends.nedo_official",
     "newton_vbd": "backends.newton_cloth",
-    "newton_xpbd": "backends.newton_cloth",
 }
 
 
@@ -66,7 +65,7 @@ def main(job_dir: pathlib.Path) -> None:
         send_error(traceback.format_exc())
         return
     body_size = sum(c.verts.shape[1] for c in job.colliders) * 3 * 4
-    body = np.concatenate([c.verts[0] for c in job.colliders]).astype(np.float32)
+    body = np.concatenate([c.verts[0] for c in job.colliders]).astype(np.float32) if job.colliders else np.zeros((0, 3), np.float32)
     send_cloths(stepper.cloths())
 
     while True:

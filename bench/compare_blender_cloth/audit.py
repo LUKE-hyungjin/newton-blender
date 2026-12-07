@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Score a baked run: intersecting triangle pairs, cloth vertices inside colliders, and edge stretch.
 
-Adapted from spikes/nedo_metal/audit.py, with two changes. It reads only cloth_<i>.npz and result_<i>.npy, so it
-also scores Blender Cloth runs, which have no job.json. It scores every contender against the same reference
-colliders, the meshes the user sees (refs.npz from scene.py), not each solver's own collider or stand-in.
+It reads only cloth_<i>.npz and result_<i>.npy, so it also scores Blender Cloth runs, which have no job.json. It
+scores every contender against the same reference colliders, the meshes the user sees (refs.npz from scene.py), not
+each solver's own collider or stand-in.
 
     python audit.py <job_dir> <refs.npz> [stride]
 

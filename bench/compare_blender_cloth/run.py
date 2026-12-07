@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Rerun the whole comparison: bake every scene with every contender, audit, render, write results.json.
 
-From the repository root, with the Python that has libigl (see spikes/nedo_metal/README.md):
+From the repository root, with the NeDO-Metal Python plus libigl (see RESULTS.md, Rerun):
 
-    spikes/nedo_metal/vendor/.venv/bin/python bench/compare_blender_cloth/run.py [--scenes A,B] [--contenders nedo_metal] [--resume | --skip-bake]
+    .envs/nedo-metal/.venv/bin/python bench/compare_blender_cloth/run.py [--scenes A,B] [--contenders nedo_metal] [--resume | --skip-bake]
 
 BLENDER sets the Blender binary. Bakes run one at a time, in passes over the contenders. The first pass ("cold")
 runs each add-on solver in an empty Warp kernel cache, as a warm-up. Blender Cloth compiles nothing, so its cold

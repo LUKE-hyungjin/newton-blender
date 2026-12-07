@@ -42,7 +42,8 @@ with tempfile.TemporaryDirectory() as tmp:
     job = pathlib.Path(tmp) / "job"
     subprocess.run([sys.executable, str(repo / "worker" / "make_test_job.py"), str(job), "nedo_official", "cuda", "10", "2", "41"], check=True)
     env = dict(os.environ, NEDO_ROOT=sys.argv[1])
-    subprocess.run([sys.executable, str(repo / "worker" / "run.py"), str(job)], check=True, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    progress = (job / "progress.json").read_text()
-    assert '"done"' in progress, progress
+    bake = subprocess.run([sys.executable, str(repo / "worker" / "run.py"), str(job)], env=env, capture_output=True, text=True)
+    progress = (job / "progress.json").read_text() if (job / "progress.json").exists() else ""
+    if bake.returncode != 0 or '"done"' not in progress:
+        sys.exit(f"official NeDO bake failed:\n{bake.stdout[-3000:]}{bake.stderr[-3000:]}")
     print("official NeDO bake with self-contact ok:", progress)

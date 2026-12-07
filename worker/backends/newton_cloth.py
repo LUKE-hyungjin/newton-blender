@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Newton cloth backends: SolverVBD and SolverXPBD on CPU, Metal (warp-metal) or CUDA.
+"""Newton cloth backend: SolverVBD on CPU, Metal (warp-metal) or CUDA.
 
-Colliders are kinematic: their vertices are particles with zero mass that the worker moves every substep. VBD also
-gets the collider triangles, so cloth collides against faces. XPBD collides particle against particle, so collider
-particles get a radius that covers their spacing.
+Colliders are kinematic: their vertices are particles with zero mass that the worker moves every substep, and their
+triangles are added too, so cloth collides against faces.
 """
 
 from __future__ import annotations
@@ -15,10 +14,7 @@ import newton
 
 WARP_DEVICES = {"cpu": "cpu", "metal": "metal:0", "cuda": "cuda:0"}
 
-# Cloth parameters per solver. XPBD's spring correction is not averaged over neighbours, so it diverges at a real
-# cloth density (0.2 kg/m^2); it uses the mass scale of Newton's own XPBD cloth example instead.
 VBD_CLOTH = {"density": 0.2, "tri_ke": 1.0e3, "tri_ka": 1.0e3, "tri_kd": 1.0e-4, "edge_ke": 1.0e-2, "edge_kd": 1.0e-5}
-XPBD_CLOTH = {"density": 200.0, "tri_ke": 0.0, "tri_ka": 0.0, "edge_ke": 1.0e1, "add_springs": True, "spring_ke": 1.0e3, "spring_kd": 1.0e0}
 
 
 def mean_edge(verts: np.ndarray, tris: np.ndarray) -> float:
@@ -29,10 +25,8 @@ def mean_edge(verts: np.ndarray, tris: np.ndarray) -> float:
 class Stepper:
     def __init__(self, job):
         s = job.settings
-        self.kind = {"newton_vbd": "vbd", "newton_xpbd": "xpbd"}[s.solver]
         self.substeps, self.dt = s.substeps, 1.0 / (s.fps * s.substeps)
         builder = newton.ModelBuilder(gravity=wp.vec3(*s.gravity))
-        params = VBD_CLOTH if self.kind == "vbd" else XPBD_CLOTH
 
         self.cloth_ranges = []
         for cloth in job.cloths:
@@ -46,7 +40,7 @@ class Stepper:
                 vertices=[wp.vec3(*v) for v in cloth.verts],
                 indices=cloth.tris.flatten().tolist(),
                 particle_radius=radius,
-                **params,
+                **VBD_CLOTH,
             )
             for p in cloth.pinned:
                 self.make_kinematic(builder, start + int(p))
@@ -55,50 +49,36 @@ class Stepper:
         self.collider_ranges = []
         for collider in job.colliders:
             start = builder.particle_count
-            verts = collider.verts[0]
-            if self.kind == "vbd":
-                builder.add_cloth_mesh(
-                    pos=wp.vec3(0.0, 0.0, 0.0),
-                    rot=wp.quat_identity(),
-                    scale=1.0,
-                    vel=wp.vec3(0.0, 0.0, 0.0),
-                    vertices=[wp.vec3(*v) for v in verts],
-                    indices=collider.tris.flatten().tolist(),
-                    density=0.0,
-                    tri_ke=0.0,
-                    tri_ka=0.0,
-                    edge_ke=0.0,
-                    particle_radius=0.005,
-                )
-            else:
-                radius = 0.6 * mean_edge(verts, collider.tris)
-                for v in verts:
-                    builder.add_particle(wp.vec3(*v), wp.vec3(0.0, 0.0, 0.0), mass=0.0, radius=radius)
+            builder.add_cloth_mesh(
+                pos=wp.vec3(0.0, 0.0, 0.0),
+                rot=wp.quat_identity(),
+                scale=1.0,
+                vel=wp.vec3(0.0, 0.0, 0.0),
+                vertices=[wp.vec3(*v) for v in collider.verts[0]],
+                indices=collider.tris.flatten().tolist(),
+                density=0.0,
+                tri_ke=0.0,
+                tri_ka=0.0,
+                edge_ke=0.0,
+                particle_radius=0.005,
+            )
             for p in range(start, builder.particle_count):
-                # XPBD only collides active particles, so its collider particles stay active with zero mass.
-                if self.kind == "vbd":
-                    self.make_kinematic(builder, p)
-                else:
-                    builder.particle_mass[p] = 0.0
+                self.make_kinematic(builder, p)
             self.collider_ranges.append((start, builder.particle_count))
 
-        if self.kind == "vbd":
-            builder.color(include_bending=True)
+        builder.color(include_bending=True)
         self.model = builder.finalize(device=WARP_DEVICES[s.device])
         self.model.soft_contact_ke = 1.0e3
         self.model.soft_contact_kd = 1.0e-2
         self.model.soft_contact_mu = 0.5
         self.model.particle_mu = 0.5
-        if self.kind == "vbd":
-            self.solver = newton.solvers.SolverVBD(
-                self.model,
-                iterations=s.iterations,
-                particle_enable_self_contact=s.self_contact,
-                particle_self_contact_margin=0.004,
-                particle_self_contact_gap=0.004,
-            )
-        else:
-            self.solver = newton.solvers.SolverXPBD(self.model, iterations=s.iterations)
+        self.solver = newton.solvers.SolverVBD(
+            self.model,
+            iterations=s.iterations,
+            particle_enable_self_contact=s.self_contact,
+            particle_self_contact_margin=0.004,
+            particle_self_contact_gap=0.004,
+        )
         self.control = self.model.control()
         self.reset()
 

@@ -31,7 +31,7 @@ def main(job_dir: pathlib.Path) -> int:
     progress = Progress(job_dir, job.settings.frames)
     write_progress(job_dir, 0, job.settings.frames, 0.0, "starting")
     try:
-        if job.settings.solver in ("newton_vbd", "newton_xpbd"):
+        if job.settings.solver == "newton_vbd":
             from backends import newton_cloth as backend
         elif job.settings.solver == "nedo_official":
             from backends import nedo_official as backend

@@ -1,10 +1,10 @@
 # Windows PC with an NVIDIA GPU
 
-There are two ways. Try native first; if its final check fails, use WSL2.
+There are two ways. Use native: it is the one that has been tested on a real PC. WSL2 is the fallback if native's final check fails; it has only been tested with a simulated WSL so far.
 
-## Native (no WSL), experimental
+## Native (no WSL)
 
-The official NeDO code uses Triton, which officially supports only Linux. [triton-windows](https://pypi.org/project/triton-windows/) is a community Windows build. With it, torch, Warp and Newton all have Windows CUDA builds. Whether the official NeDO code runs this way is untested. The setup ends with a check that bakes a small job with self-contact, which tells you.
+The official NeDO code uses Triton, which officially supports only Linux. [triton-windows](https://pypi.org/project/triton-windows/) is a community Windows build. With it, torch, Warp and Newton all have Windows CUDA builds. This was tested on an RTX A4000 with driver 553. The setup ends with a check that bakes a small job with self-contact and prints the error if it fails.
 
 1. Install [Git for Windows](https://git-scm.com/download/win) and [Blender](https://www.blender.org/download/) 4.2 or later.
 2. Clone this repository, for example to `C:\newton-blender`. From that folder, run:
@@ -13,11 +13,11 @@ The official NeDO code uses Triton, which officially supports only Linux. [trito
    powershell -ExecutionPolicy Bypass -File scripts\setup_windows_native.ps1
    ```
 
-   The script installs uv if needed. It clones the official NeDO code into `.envs\nedo` and builds `.envs\windows` with torch (CUDA 12.6), triton-windows, Warp 1.18 and Newton 1.8. Then it runs `scripts/check_cuda_env.py` and enables the add-on with **Run workers in WSL** off.
+   The script installs uv if needed. It clones the official NeDO code into `.envs\nedo` and builds `.envs\windows` with torch (CUDA 12.6), triton-windows, Warp 1.18 (its CUDA 12 build, which works with older drivers) and Newton 1.8. Then it runs `scripts/check_cuda_env.py`, installs the add-on into each Blender 4.2+ it finds in `Program Files` (or the one `$env:BLENDER` names), and leaves **Run workers in WSL** off.
 
-Newton VBD and XPBD only need Warp, so they work natively even if the NeDO check fails.
+Newton VBD only needs Warp, so it works natively even if the NeDO check fails.
 
-## WSL2
+## WSL2 (not yet tested on a real PC)
 
 Blender runs on Windows as usual, and the solvers run inside WSL2 (Linux on Windows). The official NeDO code needs Linux, CUDA and Triton, and it works in WSL2 unmodified, with full cloth self-contact. When you press Bake or Live, the add-on starts the solver with `wsl.exe`. Both sides share your files: `C:\` appears as `/mnt/c` inside WSL, so nothing has to be copied.
 
@@ -33,20 +33,19 @@ Blender runs on Windows as usual, and the solvers run inside WSL2 (Linux on Wind
 
    The script runs these steps:
    - It runs `scripts/setup_wsl.sh` inside WSL. That checks `nvidia-smi`, installs uv, clones the official NeDO code at the tested commit into `~/.newton-blender/nedo`, and builds `~/.newton-blender/env` with torch (CUDA 12.6), Triton, Warp 1.18 (CUDA) and Newton 1.8. The first run downloads several GB.
-   - It links the add-on into each Blender 4.2+ found in `%APPDATA%\Blender Foundation\Blender`.
-   - It enables the add-on.
+   - It installs and enables the add-on in each Blender 4.2+ found in `Program Files` (or the one `$env:BLENDER` names).
 
    The last check prints your GPU name and bakes a small job with self-contact. If it fails, the message says which part is missing. The script turns **Run workers in WSL** on.
 
 ### Each time
 
-In Blender, open the sidebar (N) and the Newton tab. Pick **NeDO (NVIDIA GPU)** and **CUDA**, then press **Live** or **Bake**. Newton VBD and XPBD run with CUDA in the same environment.
+In Blender, open the sidebar (N) and the Newton tab. Pick **NeDO** and **CUDA**, then press **Live** or **Bake**. Newton VBD runs with CUDA in the same environment.
 
 With **Run workers in WSL** on, which this setup does, the add-on's path preferences refer to locations inside WSL. Leave them empty to use what `setup_wsl.sh` made.
 
 ### Running the worker by hand
 
-You can bake a job folder exported from any machine (Advanced > Export Job) like this, inside Ubuntu:
+You can bake a job folder exported from any machine (Properties > Scene > Newton World > Run Elsewhere > Export Job, with Device set to CUDA) like this, inside Ubuntu:
 
 ```sh
 NEDO_ROOT=~/.newton-blender/nedo ~/.newton-blender/env/bin/python /mnt/c/newton-blender/worker/run.py /mnt/c/path/to/job_...

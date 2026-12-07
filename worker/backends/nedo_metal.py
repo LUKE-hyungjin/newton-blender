@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Backend that drives NeDO-Metal (github.com/eDeveloperOZ/NeDO-Metal), an MLX + Metal port of NeDO with
-self-contact, on the Apple GPU. Run the worker with the Python of NeDO-Metal's uv environment (see
-spikes/nedo_metal/README.md).
+self-contact, on the Apple GPU. Run the worker with the Python of NeDO-Metal's uv environment, which
+scripts/setup_mac.sh makes in .envs/nedo-metal.
 
 NeDO-Metal's two-layer solver loads the authors' stair scene from disk. This backend builds the same in-memory
 Sequence from the job instead and steps it with NeDO-Metal's MetalSolver, so the vendored code stays unpatched.

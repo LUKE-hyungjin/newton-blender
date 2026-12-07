@@ -21,13 +21,11 @@ SOLVER_ITEMS = [
     # NeDO keeps number 1. Number 0 was "NeDO (NVIDIA GPU)" before both NeDO entries became one solver.
     ("nedo", "NeDO", "Neural Deformable Optimizer. Metal runs NeDO-Metal on the Apple GPU; CUDA runs the official code", "", 1),
     ("newton_vbd", "Newton VBD", "Newton's Vertex Block Descent cloth solver", "", 3),
-    # Newton XPBD (number 4) is hidden: Newton 1.8's XPBD adds spring corrections without averaging, so cloth
-    # springs diverge unless soft and stretchy. The backend stays in worker/backends/newton_cloth.py.
+    # Number 4 was Newton XPBD, removed because Newton 1.8's XPBD cloth springs diverge. Don't reuse it.
 ]
 SUPPORTED_DEVICES = {
     "nedo": ("metal", "cuda"),
     "newton_vbd": ("cpu", "metal", "cuda"),
-    "newton_xpbd": ("cpu", "metal", "cuda"),
 }
 DEVICE_ITEMS = [
     ("cpu", "CPU", "Run on the CPU", "", 0),
@@ -39,16 +37,16 @@ DEVICE_ITEMS = [
 ADDON_DIR = pathlib.Path(__file__).resolve().parent
 # The add-on is linked from addon/newton_blender in a newton-blender checkout, and the worker lives next to it.
 CHECKOUT = ADDON_DIR.parents[1]
-# Environments made by scripts/setup_mac.sh, relative to the checkout.
+# Environments made by the setup script, relative to the checkout.
+SETUP_SCRIPT = "scripts/setup_windows_native.ps1" if sys.platform == "win32" else "scripts/setup_mac.sh"
 if sys.platform == "win32":
     # Made by scripts/setup_windows_native.ps1.
     _WINDOWS_PYTHON = ".envs/windows/Scripts/python.exe"
-    DEFAULT_PYTHONS = {"nedo_official": _WINDOWS_PYTHON, "newton_vbd": _WINDOWS_PYTHON, "newton_xpbd": _WINDOWS_PYTHON}
+    DEFAULT_PYTHONS = {"nedo_official": _WINDOWS_PYTHON, "newton_vbd": _WINDOWS_PYTHON}
 else:
     DEFAULT_PYTHONS = {
         "nedo_metal": ".envs/nedo-metal/.venv/bin/python",
         "newton_vbd": ".envs/newton/bin/python",
-        "newton_xpbd": ".envs/newton/bin/python",
     }
 DEFAULT_NEDO_ROOT = ".envs/nedo"
 
@@ -72,7 +70,7 @@ def worker_python(solver):
     default = repo_root() / DEFAULT_PYTHONS.get(solver, "missing")
     if default.exists():
         return str(default)
-    setup = "scripts/setup_windows_native.ps1" if sys.platform == "win32" else "scripts/setup_mac.sh"
+    setup = SETUP_SCRIPT
     raise ValueError(f"No Python environment for {solver}. Run {setup}, or set one in the add-on preferences")
 
 
@@ -114,11 +112,10 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
     repo_root: bpy.props.StringProperty(name="newton-blender checkout", subtype="DIR_PATH", description="Folder that holds worker/run.py")
-    nedo_root: bpy.props.StringProperty(name="NeDO checkout", subtype="DIR_PATH", description="Official NeDO repository (for the NeDO official solver)")
+    nedo_root: bpy.props.StringProperty(name="NeDO checkout", subtype="DIR_PATH", description="Official NeDO repository, used for NeDO on CUDA")
     python_newton_vbd: bpy.props.StringProperty(name="Python for Newton VBD", subtype="FILE_PATH", description="Environment with newton and warp (plus warp-metal for Metal)")
-    python_nedo_official: bpy.props.StringProperty(name="Python for NeDO (official)", subtype="FILE_PATH", description="Environment with torch and the official NeDO code (Linux + CUDA for self-contact)")
+    python_nedo_official: bpy.props.StringProperty(name="Python for NeDO (official)", subtype="FILE_PATH", description="Environment with torch, Triton and Warp for the official NeDO code, used for NeDO on CUDA")
     python_nedo_metal: bpy.props.StringProperty(name="Python for NeDO-Metal", subtype="FILE_PATH", description="NeDO-Metal's uv environment")
-    python_newton_xpbd: bpy.props.StringProperty(name="Python for Newton XPBD", subtype="FILE_PATH", description="Same environment as Newton VBD")
     use_wsl: bpy.props.BoolProperty(
         name="Run workers in WSL",
         default=False,
@@ -132,8 +129,9 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
             self.layout.prop(self, "wsl_distro")
             self.layout.label(text="Paths below are inside WSL. Leave them empty to use what scripts/setup_wsl.sh made")
         else:
-            self.layout.label(text="Leave these empty to use the checkout and the environments made by scripts/setup_mac.sh")
-        for name in ("repo_root", "nedo_root", "python_nedo_metal", "python_newton_vbd", "python_nedo_official"):
+            self.layout.label(text=f"Leave these empty to use the checkout and the environments made by {SETUP_SCRIPT}")
+        nedo = ("python_nedo_metal",) if sys.platform == "darwin" else ("nedo_root", "python_nedo_official")
+        for name in ("repo_root", *nedo, "python_newton_vbd"):
             self.layout.prop(self, name)
 
 
@@ -166,7 +164,7 @@ TYPE_ITEMS = [
 TYPE_NAMES = {"CLOTH": "cloth", "COLLIDER": "collider", "RIGID_BODY": "rigid body", "SOFT_BODY": "soft body"}
 TYPE_PLURALS = {"CLOTH": "cloths", "COLLIDER": "colliders", "RIGID_BODY": "rigid bodies", "SOFT_BODY": "soft bodies"}
 # Which simulated types each solver handles. Colliders work with every solver.
-SOLVER_TYPES = {"nedo": {"CLOTH"}, "newton_vbd": {"CLOTH"}, "newton_xpbd": {"CLOTH"}}
+SOLVER_TYPES = {"nedo": {"CLOTH"}, "newton_vbd": {"CLOTH"}}
 
 
 def backend(settings):
@@ -243,6 +241,19 @@ def scene_objects(scene):
     return [o for o in meshes if o.newton_role == "CLOTH"], [o for o in meshes if o.newton_role == "COLLIDER"]
 
 
+def is_stand_in(obj):
+    return obj.parent is not None and obj.name.startswith(f"{obj.parent.name}_collider")
+
+
+def solver_colliders(scene):
+    """The meshes the solver collides with. NeDO needs closed meshes, so it gets the stand-ins. Newton VBD handles open
+    meshes, so it gets the visible mesh each stand-in follows, which has far fewer triangles."""
+    colliders = scene_objects(scene)[1]
+    if scene.newton.solver == "nedo":
+        return colliders
+    return [o.parent if is_stand_in(o) else o for o in colliders]
+
+
 def mesh_report(obj, depsgraph=None):
     """Topology facts about the mesh the solver will see: the base mesh for cloth, the evaluated mesh otherwise."""
     source = obj.evaluated_get(depsgraph) if depsgraph else obj
@@ -263,16 +274,17 @@ def mesh_report(obj, depsgraph=None):
     return report
 
 
-def preflight(context):
-    """Check the scene before a bake. Returns (errors, warnings), each a list of sentences for the user."""
+def preflight(context, here=True):
+    """Check the scene before a bake. Returns (errors, warnings), each a list of sentences for the user.
+    here=False checks a job that will run on another machine, so the device need not exist on this one."""
     scene, settings = context.scene, context.scene.newton
     errors, warnings = [], []
     if settings.device not in SUPPORTED_DEVICES[settings.solver]:
         errors.append(f"This solver runs on {', '.join(SUPPORTED_DEVICES[settings.solver])}. Change Device")
-    elif settings.device == "metal" and sys.platform != "darwin":
+    elif here and settings.device == "metal" and sys.platform != "darwin":
         errors.append("Metal is the Apple GPU and only exists on Macs. Choose CUDA (NVIDIA GPU) as the Device")
-    elif settings.device == "cuda" and sys.platform == "darwin":
-        errors.append("Macs have no NVIDIA GPU. Choose Metal as the Device, or bake on a PC with Export Job")
+    elif here and settings.device == "cuda" and sys.platform == "darwin":
+        errors.append("Macs have no NVIDIA GPU. Choose Metal as the Device, or use Run Elsewhere > Export Job to bake on an NVIDIA PC")
     cloths, colliders = scene_objects(scene)
     counts = type_counts(scene)
     for kind in counts:
@@ -438,15 +450,16 @@ class NEWTON_OT_pin_selected(bpy.types.Operator):
         return {"FINISHED"}
 
 
-def export_job(context, live=False):
+def export_job(context, live=False, here=True):
     """Write the scene as a job directory. Returns (job_module, job_dir, cloth_names), or raises ValueError.
-    A live job holds only the first frame of each collider; the live worker receives the rest frame by frame."""
+    A live job holds only the first frame of each collider; the live worker receives the rest frame by frame.
+    here=False writes a job for another machine (Export Job)."""
     scene, settings = context.scene, context.scene.newton
-    errors, _ = preflight(context)
+    errors, _ = preflight(context, here)
     if errors:
         raise ValueError(errors[0])
     job_mod = import_job_module()
-    cloths, colliders = scene_objects(scene)
+    cloths, colliders = scene_objects(scene)[0], solver_colliders(scene)
 
     frame_start, frame_end = scene.frame_start, scene.frame_start + 1 if live else scene.frame_end
     depsgraph = context.evaluated_depsgraph_get()
@@ -505,7 +518,7 @@ class NEWTON_OT_export_job(bpy.types.Operator):
 
     def execute(self, context):
         try:
-            _, job_dir, _ = export_job(context)
+            _, job_dir, _ = export_job(context, here=False)
         except ValueError as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
@@ -528,6 +541,9 @@ class NEWTON_OT_import_result(bpy.types.Operator):
 
     def execute(self, context):
         job_dir = pathlib.Path(bpy.path.abspath(self.directory))
+        if not (job_dir / "blender.json").exists():
+            self.report({"ERROR"}, f"{job_dir} is not a job folder made by Export Job")
+            return {"CANCELLED"}
         job_mod = import_job_module()
         progress = job_mod.read_progress(job_dir) or {}
         if progress.get("status") != "done":
@@ -571,7 +587,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
     _process = None
 
     def execute(self, context):
-        settings, p = context.scene.newton, prefs()
+        settings = context.scene.newton
         try:
             job_mod, job_dir, cloth_names = export_job(context)
         except ValueError as error:
@@ -584,8 +600,8 @@ class NEWTON_OT_bake(bpy.types.Operator):
         except ValueError as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
-        log = open(job_dir / "worker.log", "w")
-        NEWTON_OT_bake._process = subprocess.Popen(argv, env=env, stdout=log, stderr=subprocess.STDOUT)
+        with open(job_dir / "worker.log", "w") as log:
+            NEWTON_OT_bake._process = subprocess.Popen(argv, env=env, stdout=log, stderr=subprocess.STDOUT)
         self.job_dir, self.cloth_names, self.job_mod = job_dir, cloth_names, job_mod
         settings.status = ""
         global _bake_progress
@@ -644,17 +660,14 @@ class NEWTON_OT_bake(bpy.types.Operator):
 
 
 
-LIVE_SOLVERS = ("nedo", "newton_vbd", "newton_xpbd")
-
-
 class LiveSession:
     """A running live worker. Each forward frame step sends the colliders and puts the returned cloth on the meshes."""
 
     def __init__(self, context, job_mod, job_dir, cloth_names):
-        scene, p = context.scene, prefs()
+        scene = context.scene
         self.scene = scene
         self.cloths = [scene.objects[n] for n in cloth_names]
-        self.colliders = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "COLLIDER"]
+        self.colliders = solver_colliders(scene)
         self.sizes = [len(o.data.vertices) for o in self.cloths]
         self.rest = []
         for o in self.cloths:
@@ -687,7 +700,8 @@ class LiveSession:
         return np.frombuffer(self.process.stdout.read(n * 12), "<f4").reshape(n, 3)
 
     def send(self, command, depsgraph):
-        bodies = np.concatenate([world_verts(o, depsgraph, True) for o in self.colliders]).astype("<f4")
+        bodies = [world_verts(o, depsgraph, True) for o in self.colliders]
+        bodies = np.concatenate(bodies).astype("<f4") if bodies else np.zeros((0, 3), "<f4")
         self.process.stdin.write(command + bodies.tobytes())
         self.process.stdin.flush()
         return self.receive()
@@ -789,9 +803,6 @@ class NEWTON_OT_live(bpy.types.Operator):
         if _live is not None:
             self.report({"WARNING"}, "Live is already running")
             return {"CANCELLED"}
-        if settings.solver not in LIVE_SOLVERS:
-            self.report({"ERROR"}, f"Live mode supports {', '.join(LIVE_SOLVERS)} for now")
-            return {"CANCELLED"}
         try:
             context.scene.frame_set(context.scene.frame_start)
             job_mod, job_dir, cloth_names = export_job(context, live=True)
@@ -844,7 +855,6 @@ def draw_run(layout, context):
     sub.enabled = has_bake(scene)
     sub.operator(NEWTON_OT_delete_bake.bl_idname, text="Delete Bake", icon="TRASH")
     live = col.row(align=True)
-    live.enabled = settings.solver in LIVE_SOLVERS
     live.operator(NEWTON_OT_live.bl_idname, text="Live", icon="PLAY")
     if settings.status:
         layout.label(text=settings.status)
@@ -866,7 +876,7 @@ class NEWTON_PT_object(bpy.types.Panel):
         obj, layout = context.object, self.layout
         layout.prop(obj, "newton_role", text="Type")
         kind = obj.newton_role
-        if obj.parent and obj.name.endswith("_collider") and kind == "COLLIDER":
+        if is_stand_in(obj) and kind == "COLLIDER":
             layout.label(text=f"Closed stand-in that follows '{obj.parent.name}'", icon="LINKED")
         elif kind == "CLOTH":
             box = layout.box()

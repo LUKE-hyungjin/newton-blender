@@ -72,7 +72,7 @@ NeDO and VBD collide with the closed stand-ins that the add-on's Make Collider b
 - `ms/frame` is the mean of the two timed bakes divided by the frame count. `Steady ms/frame` comes from the worker's progress file, from its first frame to its last, so it leaves out start-up. For Blender, which has no start-up, it equals `ms/frame`. `CPU cores busy` is CPU time over wall time, for the Blender process or for the add-on's worker process.
 - The first run of every contender ("cold") uses an empty Warp kernel cache. The add-on solvers are then timed on two more runs, which go in opposite contender orders. Blender compiles nothing, so its cold run is the first of its two timed runs.
 - macOS keeps its own cache of compiled Metal shaders, and this bench does not clear it, so cold times vary between sessions. The cold VBD bake of scene A took 33.0 s in the 20 mm rerun and 18.5 s in this run. Its warm bakes took 15.8 to 16.7 s in both.
-- `audit.py` counts penetrations on every 10th frame and the last, with the same libigl CGAL calls as `spikes/nedo_metal/audit.py`. Every contender is scored against the colliders as the user sees them: the sphere or the subdivided Suzanne, and the floor as a closed box whose top is the plane. Both timed runs are audited.
+- `audit.py` counts penetrations on every 10th frame and the last, with libigl's CGAL calls. Every contender is scored against the colliders as the user sees them: the sphere or the subdivided Suzanne, and the floor as a closed box whose top is the plane. Both timed runs are audited.
 - Stretch is the last-frame length over the rest length of every triangle edge.
 - `Farthest vertex` is the largest horizontal distance from the scene center of any cloth vertex at the last frame. A sheet that stays on the collider ends under 0.71 m. A larger value means the cloth flew or slid off.
 - `End clearance to body` is the smallest signed distance from a cloth vertex to the sphere or Suzanne at the last frame. A negative value is inside.
@@ -168,15 +168,16 @@ Scenes A and C are the same code in this run and in the 20 mm rerun, so each con
 - Blender Cloth is CPU-bound, with 4 to 8 cores busy. Self Collision is the largest cost: scene C takes 25 s without it and 46 to 48 s with it at quality 5. In scene B the default 15 mm self distance costs most: 92 to 95 s, against 37 to 38 s at 5 mm.
 - NeDO's steady time goes from 89 to 90 ms/frame at 2,500 vertices to 169 to 173 ms/frame at 10,000. That is 1.9 times the time for 4 times the vertices. Inferred, not profiled: a fixed cost per iteration dominates, since each frame runs 5 steps of 20 network iterations.
 - VBD's steady time goes from 113 to 192 to 195 ms/frame for the same change, 1.7 times. In scene B it rose from 196 to 197 ms/frame in the first run to 588 to 605 now, while Suzanne's stand-in grew from 15,228 to 61,416 triangles. NeDO's scene B time barely moved (147 to 148 then, 151 to 153 now). Inferred, not profiled: VBD's cost grows with collider triangles, plus the backend's copy of collider positions through NumPy on every substep.
+- After this run, Newton VBD stopped using the stand-ins, which only NeDO needs, and collides with the visible mesh instead. On the Suzanne demo (three layers, 60 frames) that took VBD from 1,191 to 135 ms/frame on the M3 Pro and from 2,217 to 135 ms/frame on the RTX A4000. The VBD rows above predate that change.
 
 ## Rerun
 
-You need the environments from `scripts/setup_mac.sh`, the add-on linked as the extension `bl_ext.user_default.newton_blender`, the NeDO-Metal environment with libigl from `spikes/nedo_metal/README.md`, and `ffmpeg`. Set `BLENDER` if Blender is not at `/Applications/Blender-5.3.app`.
+You need the environments from `scripts/setup_mac.sh`, the add-on linked as the extension `bl_ext.user_default.newton_blender`, the NeDO-Metal environment `.envs/nedo-metal` with libigl added: `(cd .envs/nedo-metal && uv sync --locked --python 3.12 --extra garments --extra intersections)`. Running `scripts/setup_mac.sh` again removes libigl, and `ffmpeg`. Set `BLENDER` if Blender is not at `/Applications/Blender-5.3.app`.
 
 From the repository root, run:
 
 ```sh
-spikes/nedo_metal/vendor/.venv/bin/python bench/compare_blender_cloth/run.py
+.envs/nedo-metal/.venv/bin/python bench/compare_blender_cloth/run.py
 ```
 
 The run takes about 27 minutes. It writes `results.json` here and the runs, logs, renders, and `tables.md` to `out/compare_blender_cloth/`. Use `--scenes` and `--contenders` to run a subset, `--resume` to keep finished bakes, and `--skip-bake` to audit and render the bakes already there.

@@ -3,14 +3,7 @@ __pycache__/
 *.pc2
 out/
 .venv/
-spikes/phase0/*/vendor/
-spikes/phase0/*/.venv/
-spikes/nedo_metal/vendor/
 *.npy
 .envs/
-video/assets/footage/
-video/renders/
-video/capture/
-video/.hyperframes/
-video/node_modules/
-video/assets/sfx/*.mp3
+# The launch video project is kept out of the repository.
+video/

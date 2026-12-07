@@ -1,6 +1,6 @@
 # newton-blender
 
-A Blender add-on that simulates cloth with [NeDO](https://zhoujingyu.com/nedo/) (Neural Deformable Optimizer) and the [Newton](https://github.com/newton-physics/newton) physics engine. Build the scene with ordinary Blender meshes, press **Live** to simulate while the timeline plays (and drag colliders around while it runs), or **Bake** the shot to a cache. It runs on the Apple GPU on a Mac and on CUDA on a Windows or Linux PC with an NVIDIA GPU.
+A Blender add-on that simulates cloth with [NeDO](https://zhoujingyu.com/nedo/) (Neural Deformable Optimizer) and the [Newton](https://github.com/newton-physics/newton) physics engine. Build the scene with ordinary Blender meshes, press **Live** to simulate while the timeline plays (and drag colliders around while it runs), or **Bake** the shot to a cache. It runs on the Apple GPU on a Mac and on CUDA on a Windows PC with an NVIDIA GPU.
 
 This is an unofficial community project. It is not affiliated with or endorsed by NVIDIA, the Newton project, the NeDO authors, or the Blender Foundation.
 
@@ -36,14 +36,14 @@ The script builds two environments under `.envs/`: NeDO-Metal, and Newton with [
 
 ### Windows with an NVIDIA GPU
 
-See [docs/windows-wsl2.md](docs/windows-wsl2.md). The native setup (`scripts/setup_windows_native.ps1`) is the simplest: it runs the official NeDO code with [triton-windows](https://pypi.org/project/triton-windows/) and was tested on an RTX A4000 with driver 553. The WSL2 setup (`scripts/setup_windows.ps1`) runs the official NeDO code exactly as its authors do.
+See [docs/windows-wsl2.md](docs/windows-wsl2.md). The native setup (`scripts/setup_windows_native.ps1`) is the simplest: it runs the official NeDO code with [triton-windows](https://pypi.org/project/triton-windows/) and was tested on an RTX A4000 with driver 553. The WSL2 setup (`scripts/setup_windows.ps1`) runs the official NeDO code exactly as its authors do, but hasn't been tested on a real PC yet.
 
 ## Quick start
 
 1. Open the 3D Viewport sidebar (N) and go to the **Newton** tab.
-2. Set the sheet size and resolution under **Add**, then press **Cloth**. About 2 cm between vertices works well.
-3. Select an obstacle, for example the default cube or Suzanne, and press **Make Collider**. Add a floor the same way.
-4. Choose the solver and device under the world settings. On a Mac that's **NeDO** + **Metal**; on an NVIDIA PC it's **NeDO** + **CUDA**.
+2. Under **Add**, set the sheet size and resolution, then press **Cloth**. About 2 cm between vertices works well.
+3. Select an obstacle, for example the default cube or Suzanne, and press **Make Collider** under **Selected Objects**. Add a floor the same way.
+4. In the box below, which counts the objects in the simulation, choose the solver and device. On a Mac that's **NeDO** + **Metal**; on an NVIDIA PC it's **NeDO** + **CUDA**.
 5. Press **Live**, then Play. Or press **Bake**.
 
 Solver, quality and cache settings are also in Properties > Scene > Newton World.
@@ -58,7 +58,7 @@ Blender add-on (addon/, GPL-3.0)  ──job folder / stdin-stdout──▶  work
   ◀── cloth positions per frame ── Mesh Cache (PC2) or live mesh update
 ```
 
-A bake writes the scene to a job folder (`worker/job.py`), runs `worker/run.py`, and attaches the result. Live keeps `worker/live.py` running and exchanges one frame at a time over pipes. On Windows the worker can run inside WSL2.
+A bake writes the scene to a job folder (`worker/job.py`), runs `worker/run.py`, and attaches the result. Live keeps `worker/live.py` running and exchanges one frame at a time over pipes. On Windows the worker can run inside WSL2. **Run Elsewhere > Export Job** writes a job folder that another machine bakes with `worker/run.py`; set Device to the one that machine has.
 
 NeDO always steps at the 300 Hz it was trained at. Frame rates that don't divide 300, such as 24 fps, alternate 12 and 13 steps per frame, and colliders are sampled at each step's own time.
 
