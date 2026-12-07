@@ -23,7 +23,9 @@ Write-Host "==> Python environment (torch CUDA, triton-windows, Warp, Newton)"
 if (-not (Test-Path .envs\windows\Scripts\python.exe)) { uv venv --quiet --python 3.12 .envs\windows }
 $Py = Join-Path $Root ".envs\windows\Scripts\python.exe"
 uv pip install --quiet --python $Py --index-url https://download.pytorch.org/whl/cu126 torch
-uv pip install --quiet --python $Py triton-windows numpy scipy PyYAML trimesh "newton==1.8.0" "warp-lang==1.18.0"
+# PyPI's Warp 1.18 for Windows is built with CUDA 13 and needs a CUDA 13 driver; the cu12 build runs on drivers from 525.
+$Warp = "warp-lang @ https://github.com/NVIDIA/warp/releases/download/v1.18.0/warp_lang-1.18.0%2Bcu12-py3-none-win_amd64.whl"
+uv pip install --quiet --python $Py triton-windows numpy scipy PyYAML trimesh "newton==1.8.0" $Warp
 
 Write-Host "==> Checking (compiles Triton and Warp kernels the first time)"
 & $Py scripts\check_cuda_env.py (Join-Path $Root ".envs\nedo")
