@@ -323,6 +323,8 @@ def voxel_proxy(obj, context):
     remesh.mode, remesh.voxel_size = "VOXEL", voxel
     proxy.display_type, proxy.hide_render = "WIRE", True
     proxy.newton_role = "COLLIDER"
+    # Hidden with the eye (not the monitor icon), so the depsgraph still evaluates its remesh for the solver.
+    proxy.hide_set(True)
     return proxy
 
 
@@ -971,7 +973,7 @@ def register():
         bpy.utils.register_class(cls)
     bpy.types.Scene.newton = bpy.props.PointerProperty(type=NewtonSceneSettings)
     bpy.types.Object.newton_role = bpy.props.EnumProperty(name="Newton Type", items=TYPE_ITEMS, description="What this object is to the Newton simulation")
-    bpy.types.Object.newton_pin_group = bpy.props.StringProperty(name="Pin Group", default="Pin", description="Vertex group whose vertices stay where they are")
+    bpy.types.Object.newton_pin_group = bpy.props.StringProperty(name="Pin Group", default="", description="Vertex group whose vertices stay where they are. Pin Selected Vertices creates one named Pin")
 
 
 def unregister():
