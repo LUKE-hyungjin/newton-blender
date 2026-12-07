@@ -91,6 +91,9 @@ class NewtonSceneSettings(bpy.types.PropertyGroup):
     self_contact: bpy.props.BoolProperty(name="Self contact", default=True)
     cache_dir: bpy.props.StringProperty(name="Cache folder", subtype="DIR_PATH", default="//newton_cache/")
     status: bpy.props.StringProperty(name="Status", default="")
+    cloth_size: bpy.props.FloatProperty(name="Size", default=1.0, min=0.3, soft_max=5.0, unit="LENGTH", description="Width of the sheet that Add Cloth makes")
+    cloth_resolution: bpy.props.IntProperty(name="Vertices per Side", default=48, min=8, max=256, description="More vertices give finer folds but simulate slower")
+    cloth_height: bpy.props.FloatProperty(name="Height", default=0.8, unit="LENGTH", description="How far above the 3D cursor Add Cloth puts the sheet")
 
 
 ROLE_ITEMS = [("NONE", "None", ""), ("CLOTH", "Cloth", "Simulated by the solver"), ("COLLIDER", "Collider", "Animated obstacle")]
@@ -194,7 +197,7 @@ def preflight(context):
         if nedo and size < 0.3:
             warnings.append(f"Cloth '{o.name}' is {size:.2f} m across. NeDO was trained on garments and converges poorly below about 0.3 m")
         if r["mean_edge"] > 0.05:
-            warnings.append(f"Cloth '{o.name}' is coarse ({r['mean_edge'] * 100:.0f} cm edges). Add Cloth uses about 2 cm")
+            warnings.append(f"Cloth '{o.name}' is coarse ({r['mean_edge'] * 100:.0f} cm edges, about 2 cm works well). In Edit Mode, select all and right-click > Subdivide")
     return errors, warnings
 
 
@@ -231,17 +234,15 @@ DEFORMING = {"ARMATURE", "CLOTH", "SOFT_BODY", "SHRINKWRAP", "SURFACE_DEFORM", "
 class NEWTON_OT_add_cloth(bpy.types.Operator):
     bl_idname = "newton.add_cloth"
     bl_label = "Add Cloth"
-    bl_description = "Add a square sheet with a resolution that suits the solvers, marked as Cloth"
+    bl_description = "Add a square sheet above the 3D cursor, marked as Cloth. Set its size and resolution above the button"
     bl_options = {"REGISTER", "UNDO"}
 
-    size: bpy.props.FloatProperty(name="Size", default=1.0, min=0.3, unit="LENGTH")
-    resolution: bpy.props.IntProperty(name="Vertices per side", default=48, min=8, max=256)
-    height: bpy.props.FloatProperty(name="Height above cursor", default=0.8, unit="LENGTH")
-
     def execute(self, context):
+        settings = context.scene.newton
         location = context.scene.cursor.location.copy()
-        location.z += self.height
-        bpy.ops.mesh.primitive_grid_add(x_subdivisions=self.resolution, y_subdivisions=self.resolution, size=self.size, location=location)
+        location.z += settings.cloth_height
+        n = settings.cloth_resolution
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=n - 1, y_subdivisions=n - 1, size=settings.cloth_size, location=location)
         obj = context.active_object
         obj.name = "Cloth"
         for polygon in obj.data.polygons:
@@ -823,8 +824,11 @@ class NEWTON_PT_sidebar(bpy.types.Panel):
     def draw(self, context):
         layout, settings = self.layout, context.scene.newton
         col = layout.column(align=True)
+        col.prop(settings, "cloth_size")
+        col.prop(settings, "cloth_resolution")
+        col.label(text=f"{settings.cloth_size / (settings.cloth_resolution - 1) * 100:.1f} cm between vertices, {settings.cloth_resolution ** 2} vertices")
         col.operator(NEWTON_OT_add_cloth.bl_idname, icon="MOD_CLOTH")
-        col.operator(NEWTON_OT_make_collider.bl_idname, text="Make Selected Collider", icon="MOD_PHYSICS")
+        layout.operator(NEWTON_OT_make_collider.bl_idname, text="Make Selected Collider", icon="MOD_PHYSICS")
         obj = context.active_object
         if obj is not None and obj.type == "MESH":
             layout.prop(obj, "newton_role", text="Role")
