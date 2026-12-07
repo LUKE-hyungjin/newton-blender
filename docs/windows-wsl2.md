@@ -1,37 +1,36 @@
-# Run the official NeDO worker on a Windows PC with an NVIDIA GPU
+# Windows PC with an NVIDIA GPU
 
-The official NeDO code needs Linux, CUDA and Triton. On Windows it runs inside WSL2 unmodified, and that setup gives full self-contact. Blender can stay on the Mac. You move the job folder over, run the worker, and move it back.
+Blender runs on Windows as usual, and the solvers run inside WSL2 (Linux on Windows). The official NeDO code needs Linux, CUDA and Triton, and it works in WSL2 unmodified, with full cloth self-contact. When you press Bake or Live, the add-on starts the solver with `wsl.exe`. Both sides share your files: `C:\` appears as `/mnt/c` inside WSL, so nothing has to be copied.
 
-## Once: set up WSL2 and the environment
+## Once
 
-1. In PowerShell as administrator, run `wsl --install -d Ubuntu-24.04`, then reboot. Keep the normal Windows NVIDIA driver. Do not install a Linux NVIDIA driver inside WSL.
-2. Open the Ubuntu terminal. `nvidia-smi` should list your GPU.
-3. Install the tools and the official NeDO code at the commit we tested:
+1. In PowerShell as administrator, run `wsl --install -d Ubuntu-24.04`. Reboot, then open Ubuntu once to create a user. Keep the normal Windows NVIDIA driver. Do not install a Linux NVIDIA driver inside WSL.
+2. Install [Git for Windows](https://git-scm.com/download/win) and [Blender](https://www.blender.org/download/) 4.2 or later.
+3. Clone this repository, for example to `C:\newton-blender`. From that folder, run:
 
-   ```sh
-   sudo apt update && sudo apt install -y git
-   curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.local/bin/env
-   git clone https://github.com/zhojyu/nedo ~/nedo && git -C ~/nedo checkout d8584335350e9171096d852378e55f47f60b82b8
-   uv venv ~/nedo-env --python 3.12
-   uv pip install --python ~/nedo-env/bin/python --index-url https://download.pytorch.org/whl/cu126 torch
-   uv pip install --python ~/nedo-env/bin/python numpy scipy PyYAML trimesh \
-     "warp-lang @ https://github.com/NVIDIA/warp/releases/download/v1.18.0/warp_lang-1.18.0%2Bcu12-py3-none-manylinux_2_28_x86_64.whl"
-   ~/nedo-env/bin/python -c "import torch, triton, warp; print(torch.cuda.is_available(), triton.__version__, warp.__version__)"
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1
    ```
 
-   The last line should print `True`.
-4. Copy this repo's `worker/` folder to `~/newton-blender/worker`. WSL can read Windows files under `/mnt/c/...`.
+   The script runs these steps:
+   - It runs `scripts/setup_wsl.sh` inside WSL. That checks `nvidia-smi`, installs uv, clones the official NeDO code at the tested commit into `~/.newton-blender/nedo`, and builds `~/.newton-blender/env` with torch (CUDA 12.6), Triton, Warp 1.18 (CUDA) and Newton 1.8. The first run downloads several GB.
+   - It links the add-on into each Blender 4.2+ found in `%APPDATA%\Blender Foundation\Blender`.
+   - It enables the add-on.
 
-## Each bake
+   The last check prints your GPU name. If it fails, the message says which part is missing.
 
-1. On the Mac, in Blender's Newton panel, set Solver to **NeDO (official code)** and Device to **CUDA**, then press **Export Job**. The status line shows the job folder.
-2. Copy that `job_...` folder to the PC, for example to `C:\nedo-jobs\`.
-3. In Ubuntu:
+## Each time
 
-   ```sh
-   NEDO_ROOT=~/nedo ~/nedo-env/bin/python ~/newton-blender/worker/run.py /mnt/c/nedo-jobs/job_...
-   cat /mnt/c/nedo-jobs/job_.../progress.json
-   ```
+In Blender, open the sidebar (N) and the Newton tab. Pick **NeDO (NVIDIA GPU)** and **CUDA**, then press **Live** or **Bake**. Newton VBD and XPBD run with CUDA in the same environment.
 
-   `progress.json` should say `"status": "done"`.
-4. Copy the folder back to the Mac. In Blender, press **Import Result** and choose the folder.
+The add-on preference **Run workers in WSL** is on by default on Windows. Its paths refer to locations inside WSL. Leave them empty to use what `setup_wsl.sh` made.
+
+## Running the worker by hand
+
+You can bake a job folder exported from any machine (Advanced > Export Job) like this, inside Ubuntu:
+
+```sh
+NEDO_ROOT=~/.newton-blender/nedo ~/.newton-blender/env/bin/python /mnt/c/newton-blender/worker/run.py /mnt/c/path/to/job_...
+```
+
+Then use **Import Result** in Blender.

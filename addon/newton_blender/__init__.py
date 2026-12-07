@@ -4,6 +4,8 @@
 import json
 import os
 import pathlib
+import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -67,6 +69,38 @@ def worker_python(solver):
     raise ValueError(f"No Python environment for {solver}. Run scripts/setup_mac.sh, or set one in the add-on preferences")
 
 
+# Inside WSL, scripts/setup_wsl.sh puts one environment and the official NeDO code under ~/.newton-blender.
+WSL_EXE = "wsl.exe"
+WSL_PYTHON = "$HOME/.newton-blender/env/bin/python"
+WSL_NEDO_ROOT = "$HOME/.newton-blender/nedo"
+
+
+def to_wsl_path(path) -> str:
+    """C:\\Users\\x\\job -> /mnt/c/Users/x/job. POSIX paths pass through."""
+    text = str(path)
+    match = re.match(r"^([A-Za-z]):[\\/](.*)$", text)
+    if not match:
+        return text
+    return f"/mnt/{match.group(1).lower()}/" + match.group(2).replace("\\", "/")
+
+
+def worker_command(solver, script, job_dir):
+    """The argv and environment that start worker/<script> for a job, directly or inside WSL."""
+    p = prefs()
+    worker = repo_root() / "worker" / script
+    if p.use_wsl:
+        python = getattr(p, f"python_{solver}") or WSL_PYTHON
+        nedo_root = p.nedo_root or WSL_NEDO_ROOT
+        # Unquoted $HOME expands in bash; paths from Windows are quoted.
+        command = f'NEDO_ROOT="{nedo_root}" exec "{python}" {shlex.quote(to_wsl_path(worker))} {shlex.quote(to_wsl_path(job_dir))}'
+        distro = ["-d", p.wsl_distro] if p.wsl_distro else []
+        return [WSL_EXE, *distro, "-e", "bash", "-lc", command], dict(os.environ)
+    env = dict(os.environ)
+    if p.nedo_root:
+        env["NEDO_ROOT"] = bpy.path.abspath(p.nedo_root)
+    return [worker_python(solver), str(worker), str(job_dir)], env
+
+
 class NewtonBlenderPreferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
@@ -76,16 +110,27 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
     python_nedo_official: bpy.props.StringProperty(name="Python for NeDO (official)", subtype="FILE_PATH", description="Environment with torch and the official NeDO code (Linux + CUDA for self-contact)")
     python_nedo_metal: bpy.props.StringProperty(name="Python for NeDO-Metal", subtype="FILE_PATH", description="NeDO-Metal's uv environment")
     python_newton_xpbd: bpy.props.StringProperty(name="Python for Newton XPBD", subtype="FILE_PATH", description="Same environment as Newton VBD")
+    use_wsl: bpy.props.BoolProperty(
+        name="Run workers in WSL",
+        default=sys.platform == "win32",
+        description="Start solvers inside WSL2 (Linux on Windows), where the official NeDO code and CUDA run. Blender stays on Windows",
+    )
+    wsl_distro: bpy.props.StringProperty(name="WSL distribution", description="Empty uses the default distribution")
 
     def draw(self, context):
-        self.layout.label(text="Leave these empty to use the checkout and the environments made by scripts/setup_mac.sh")
+        self.layout.prop(self, "use_wsl")
+        if self.use_wsl:
+            self.layout.prop(self, "wsl_distro")
+            self.layout.label(text="Paths below are inside WSL. Leave them empty to use what scripts/setup_wsl.sh made")
+        else:
+            self.layout.label(text="Leave these empty to use the checkout and the environments made by scripts/setup_mac.sh")
         for name in ("repo_root", "nedo_root", "python_nedo_metal", "python_newton_vbd", "python_newton_xpbd", "python_nedo_official"):
             self.layout.prop(self, name)
 
 
 class NewtonSceneSettings(bpy.types.PropertyGroup):
-    solver: bpy.props.EnumProperty(name="Solver", items=SOLVER_ITEMS, default="nedo_metal")
-    device: bpy.props.EnumProperty(name="Device", items=DEVICE_ITEMS, default="metal")
+    solver: bpy.props.EnumProperty(name="Solver", items=SOLVER_ITEMS, default="nedo_metal" if sys.platform == "darwin" else "nedo_official")
+    device: bpy.props.EnumProperty(name="Device", items=DEVICE_ITEMS, default="metal" if sys.platform == "darwin" else "cuda")
     substeps: bpy.props.IntProperty(name="Substeps", default=5, min=1, description="Solver steps per frame (NeDO uses its own 300 Hz step)")
     iterations: bpy.props.IntProperty(name="Iterations", default=20, min=1, description="Solver iterations per step. Fewer is faster; NeDO needs about 20 where cloth is squeezed between colliders")
     self_contact: bpy.props.BoolProperty(name="Self contact", default=True)
@@ -477,16 +522,12 @@ class NEWTON_OT_bake(bpy.types.Operator):
         report_warnings(self, context)
 
         try:
-            python = worker_python(settings.solver)
+            argv, env = worker_command(settings.solver, "run.py", job_dir)
         except ValueError as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
-        env = dict(os.environ)
-        if p.nedo_root:
-            env["NEDO_ROOT"] = bpy.path.abspath(p.nedo_root)
-        run_py = repo_root() / "worker" / "run.py"
         log = open(job_dir / "worker.log", "w")
-        NEWTON_OT_bake._process = subprocess.Popen([python, str(run_py), str(job_dir)], env=env, stdout=log, stderr=subprocess.STDOUT)
+        NEWTON_OT_bake._process = subprocess.Popen(argv, env=env, stdout=log, stderr=subprocess.STDOUT)
         self.job_dir, self.cloth_names, self.job_mod = job_dir, cloth_names, job_mod
         settings.status = ""
         global _bake_progress
@@ -545,7 +586,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
 
 
 
-LIVE_SOLVERS = ("nedo_metal", "newton_vbd", "newton_xpbd")
+LIVE_SOLVERS = ("nedo_metal", "nedo_official", "newton_vbd", "newton_xpbd")
 
 
 class LiveSession:
@@ -572,10 +613,9 @@ class LiveSession:
         self.error = ""
         self.sync_mode = scene.sync_mode
         scene.sync_mode = "NONE"
-        python = worker_python(context.scene.newton.solver)
-        live_py = repo_root() / "worker" / "live.py"
+        argv, env = worker_command(context.scene.newton.solver, "live.py", job_dir)
         self.log = open(job_dir / "live.log", "w")
-        self.process = subprocess.Popen([python, str(live_py), str(job_dir)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log)
+        self.process = subprocess.Popen(argv, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log)
         self.apply(self.receive(), scene.frame_current)
 
     def receive(self):
