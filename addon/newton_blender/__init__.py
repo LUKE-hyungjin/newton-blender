@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 
+import bmesh
 import bpy
 import numpy as np
 
@@ -27,8 +28,34 @@ DEVICE_ITEMS = [
 ]
 
 
+ADDON_DIR = pathlib.Path(__file__).resolve().parent
+# The add-on is linked from addon/newton_blender in a newton-blender checkout, and the worker lives next to it.
+CHECKOUT = ADDON_DIR.parents[1]
+# Environments made by scripts/setup_mac.sh, relative to the checkout.
+DEFAULT_PYTHONS = {"nedo_metal": ".envs/nedo-metal/.venv/bin/python"}
+NEDO_STEP_RATE = 300
+
+
 def prefs():
     return bpy.context.preferences.addons[__package__].preferences
+
+
+def repo_root():
+    if prefs().repo_root:
+        return pathlib.Path(bpy.path.abspath(prefs().repo_root))
+    if (CHECKOUT / "worker" / "run.py").exists():
+        return CHECKOUT
+    raise ValueError("Can't find the newton-blender checkout. Set it in the add-on preferences")
+
+
+def worker_python(solver):
+    explicit = getattr(prefs(), f"python_{solver}", "")
+    if explicit:
+        return bpy.path.abspath(explicit)
+    default = repo_root() / DEFAULT_PYTHONS.get(solver, "missing")
+    if default.exists():
+        return str(default)
+    raise ValueError(f"No Python environment for {solver}. Run scripts/setup_mac.sh, or set one in the add-on preferences")
 
 
 class NewtonBlenderPreferences(bpy.types.AddonPreferences):
@@ -49,7 +76,7 @@ class NewtonSceneSettings(bpy.types.PropertyGroup):
     solver: bpy.props.EnumProperty(name="Solver", items=SOLVER_ITEMS, default="nedo_metal")
     device: bpy.props.EnumProperty(name="Device", items=DEVICE_ITEMS, default="metal")
     substeps: bpy.props.IntProperty(name="Substeps", default=5, min=1, description="Solver steps per frame (NeDO uses its own 300 Hz step)")
-    iterations: bpy.props.IntProperty(name="Iterations", default=10, min=1)
+    iterations: bpy.props.IntProperty(name="Iterations", default=20, min=1, description="Solver iterations per step. Fewer is faster; NeDO needs about 20 where cloth is squeezed between colliders")
     self_contact: bpy.props.BoolProperty(name="Self contact", default=True)
     cache_dir: bpy.props.StringProperty(name="Cache folder", subtype="DIR_PATH", default="//newton_cache/")
     status: bpy.props.StringProperty(name="Status", default="")
@@ -95,8 +122,8 @@ def write_pc2(path, frames):
         f.write(frames.astype("<f4").tobytes())
 
 
-def import_job_module(repo_root):
-    worker = str(pathlib.Path(bpy.path.abspath(repo_root)) / "worker")
+def import_job_module():
+    worker = str(repo_root() / "worker")
     if worker not in sys.path:
         sys.path.insert(0, worker)
     import job
@@ -104,19 +131,177 @@ def import_job_module(repo_root):
     return job
 
 
+def scene_objects(scene):
+    meshes = [o for o in scene.objects if o.type == "MESH"]
+    return [o for o in meshes if o.newton_role == "CLOTH"], [o for o in meshes if o.newton_role == "COLLIDER"]
+
+
+def mesh_report(obj, depsgraph=None):
+    """Topology facts about the mesh the solver will see: the base mesh for cloth, the evaluated mesh otherwise."""
+    source = obj.evaluated_get(depsgraph) if depsgraph else obj
+    mesh = source.to_mesh() if depsgraph else source.data
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    faces_per_edge = [len(e.link_faces) for e in bm.edges]
+    lengths = [e.calc_length() for e in bm.edges]
+    report = {
+        "boundary": sum(n == 1 for n in faces_per_edge),
+        "nonmanifold": sum(n > 2 for n in faces_per_edge),
+        "verts": len(bm.verts),
+        "mean_edge": float(np.mean(lengths)) * max(obj.matrix_world.to_scale()) if lengths else 0.0,
+    }
+    bm.free()
+    if depsgraph:
+        source.to_mesh_clear()
+    return report
+
+
+def preflight(context):
+    """Check the scene before a bake. Returns (errors, warnings), each a list of sentences for the user."""
+    scene, settings = context.scene, context.scene.newton
+    errors, warnings = [], []
+    if settings.device not in SUPPORTED_DEVICES[settings.solver]:
+        errors.append(f"This solver runs on {', '.join(SUPPORTED_DEVICES[settings.solver])}. Change Device")
+    cloths, colliders = scene_objects(scene)
+    if not cloths:
+        errors.append("No cloth in the scene. Press Add Cloth, or set a mesh's Role to Cloth")
+    nedo = settings.solver.startswith("nedo")
+    if nedo and NEDO_STEP_RATE % scene.render.fps:
+        errors.append(f"NeDO steps at {NEDO_STEP_RATE} Hz, so the frame rate must divide it (60, 50, 30, 25). It is {scene.render.fps}")
+    if settings.solver == "nedo_metal" and not colliders:
+        errors.append("NeDO (Apple GPU) needs at least one collider, such as a floor. Select a mesh and press Make Collider")
+    depsgraph = context.evaluated_depsgraph_get()
+    for o in colliders:
+        r = mesh_report(o, depsgraph)
+        if nedo and (r["boundary"] or r["nonmanifold"]):
+            errors.append(f"Collider '{o.name}' is not a closed mesh, so NeDO can't tell inside from outside. Select it and press Make Collider")
+    for o in cloths:
+        r = mesh_report(o)
+        if r["nonmanifold"]:
+            errors.append(f"Cloth '{o.name}' has edges shared by more than two faces. Use a single sheet of faces")
+        size = max(o.dimensions)
+        if nedo and size < 0.3:
+            warnings.append(f"Cloth '{o.name}' is {size:.2f} m across. NeDO was trained on garments and converges poorly below about 0.3 m")
+        if r["mean_edge"] > 0.05:
+            warnings.append(f"Cloth '{o.name}' is coarse ({r['mean_edge'] * 100:.0f} cm edges). Add Cloth uses about 2 cm")
+    return errors, warnings
+
+
+def report_warnings(operator, context):
+    for warning in preflight(context)[1]:
+        operator.report({"WARNING"}, warning)
+
+
+def voxel_proxy(obj, context):
+    """A hidden, closed stand-in for an open collider: voxel-remeshed, parented to the original."""
+    depsgraph = context.evaluated_depsgraph_get()
+    mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
+    proxy = bpy.data.objects.new(f"{obj.name}_collider", mesh)
+    for collection in obj.users_collection:
+        collection.objects.link(proxy)
+    proxy.parent = obj
+    proxy.matrix_parent_inverse.identity()
+    proxy.matrix_basis.identity()
+    local_size = max(max(v.co[i] for v in mesh.vertices) - min(v.co[i] for v in mesh.vertices) for i in range(3))
+    voxel = max(local_size / 60.0, 1e-4)
+    solidify = proxy.modifiers.new("Close", "SOLIDIFY")
+    # Thicken behind the surface (against the normals) so the outer surface stays where the user put it.
+    solidify.thickness, solidify.offset = voxel * 1.5, -1.0
+    remesh = proxy.modifiers.new("Remesh", "REMESH")
+    remesh.mode, remesh.voxel_size = "VOXEL", voxel
+    proxy.display_type, proxy.hide_render = "WIRE", True
+    proxy.newton_role = "COLLIDER"
+    return proxy
+
+
+DEFORMING = {"ARMATURE", "CLOTH", "SOFT_BODY", "SHRINKWRAP", "SURFACE_DEFORM", "MESH_DEFORM", "LATTICE", "HOOK", "NODES", "WAVE", "DISPLACE", "SMOOTH", "CORRECTIVE_SMOOTH"}
+
+
+class NEWTON_OT_add_cloth(bpy.types.Operator):
+    bl_idname = "newton.add_cloth"
+    bl_label = "Add Cloth"
+    bl_description = "Add a square sheet with a resolution that suits the solvers, marked as Cloth"
+    bl_options = {"REGISTER", "UNDO"}
+
+    size: bpy.props.FloatProperty(name="Size", default=1.0, min=0.3, unit="LENGTH")
+    resolution: bpy.props.IntProperty(name="Vertices per side", default=48, min=8, max=256)
+    height: bpy.props.FloatProperty(name="Height above cursor", default=0.8, unit="LENGTH")
+
+    def execute(self, context):
+        location = context.scene.cursor.location.copy()
+        location.z += self.height
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=self.resolution, y_subdivisions=self.resolution, size=self.size, location=location)
+        obj = context.active_object
+        obj.name = "Cloth"
+        for polygon in obj.data.polygons:
+            polygon.use_smooth = True
+        obj.newton_role = "CLOTH"
+        return {"FINISHED"}
+
+
+class NEWTON_OT_make_collider(bpy.types.Operator):
+    bl_idname = "newton.make_collider"
+    bl_label = "Make Collider"
+    bl_description = "Mark the selected meshes as colliders. Open meshes get a hidden closed stand-in that follows them"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        depsgraph = context.evaluated_depsgraph_get()
+        made, proxied = 0, []
+        for obj in [o for o in context.selected_objects if o.type == "MESH" and not o.name.endswith("_collider")]:
+            for child in [c for c in obj.children if c.name.startswith(f"{obj.name}_collider")]:
+                bpy.data.objects.remove(child)
+            r = mesh_report(obj, depsgraph)
+            if not (r["boundary"] or r["nonmanifold"]):
+                obj.newton_role = "COLLIDER"
+                made += 1
+                continue
+            deforming = [m.type for m in obj.modifiers if m.type in DEFORMING] or (["SHAPE_KEYS"] if obj.data.shape_keys else [])
+            if deforming:
+                self.report({"ERROR"}, f"'{obj.name}' is open and deforms ({deforming[0].lower()}). Close its holes in Edit Mode, then try again")
+                return {"CANCELLED"}
+            voxel_proxy(obj, context)
+            obj.newton_role = "NONE"
+            proxied.append(obj.name)
+            made += 1
+        if not made:
+            self.report({"WARNING"}, "Select one or more meshes first")
+            return {"CANCELLED"}
+        if proxied:
+            self.report({"INFO"}, f"Added closed stand-ins for {', '.join(proxied)}")
+        return {"FINISHED"}
+
+
+class NEWTON_OT_pin_selected(bpy.types.Operator):
+    bl_idname = "newton.pin_selected"
+    bl_label = "Pin Selected Vertices"
+    bl_description = "In Edit Mode, hold the selected cloth vertices in place (adds them to the 'Pin' vertex group)"
+    bl_options = {"REGISTER", "UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == "EDIT_MESH"
+
+    def execute(self, context):
+        obj = context.edit_object
+        bpy.ops.object.mode_set(mode="OBJECT")
+        group = obj.vertex_groups.get("Pin") or obj.vertex_groups.new(name="Pin")
+        selected = [v.index for v in obj.data.vertices if v.select]
+        group.add(selected, 1.0, "REPLACE")
+        bpy.ops.object.mode_set(mode="EDIT")
+        self.report({"INFO"}, f"Pinned {len(selected)} vertices")
+        return {"FINISHED"}
+
+
 def export_job(context, live=False):
     """Write the scene as a job directory. Returns (job_module, job_dir, cloth_names), or raises ValueError.
     A live job holds only the first frame of each collider; the live worker receives the rest frame by frame."""
-    scene, settings, p = context.scene, context.scene.newton, prefs()
-    if not p.repo_root:
-        raise ValueError("Set the newton-blender checkout in the add-on preferences")
-    if settings.device not in SUPPORTED_DEVICES[settings.solver]:
-        raise ValueError(f"{settings.solver} runs on {', '.join(SUPPORTED_DEVICES[settings.solver])}, not {settings.device}")
-    job_mod = import_job_module(p.repo_root)
-    cloths = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "CLOTH"]
-    colliders = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "COLLIDER"]
-    if not cloths:
-        raise ValueError("Mark at least one mesh as Cloth in the Newton panel")
+    scene, settings = context.scene, context.scene.newton
+    errors, _ = preflight(context)
+    if errors:
+        raise ValueError(errors[0])
+    job_mod = import_job_module()
+    cloths, colliders = scene_objects(scene)
 
     frame_start, frame_end = scene.frame_start, scene.frame_start + 1 if live else scene.frame_end
     depsgraph = context.evaluated_depsgraph_get()
@@ -174,6 +359,7 @@ class NEWTON_OT_export_job(bpy.types.Operator):
         except ValueError as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
+        report_warnings(self, context)
         context.scene.newton.status = f"Exported {job_dir}"
         self.report({"INFO"}, f"Job written to {job_dir}")
         return {"FINISHED"}
@@ -192,7 +378,7 @@ class NEWTON_OT_import_result(bpy.types.Operator):
 
     def execute(self, context):
         job_dir = pathlib.Path(bpy.path.abspath(self.directory))
-        job_mod = import_job_module(prefs().repo_root)
+        job_mod = import_job_module()
         progress = job_mod.read_progress(job_dir) or {}
         if progress.get("status") != "done":
             self.report({"ERROR"}, f"{job_dir} has no finished result (status: {progress.get('status')})")
@@ -220,17 +406,19 @@ class NEWTON_OT_bake(bpy.types.Operator):
         except ValueError as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
+        report_warnings(self, context)
 
-        python = getattr(p, f"python_{settings.solver}")
-        if not python:
-            self.report({"ERROR"}, f"Set the Python for {settings.solver} in the add-on preferences")
+        try:
+            python = worker_python(settings.solver)
+        except ValueError as error:
+            self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
         env = dict(os.environ)
         if p.nedo_root:
             env["NEDO_ROOT"] = bpy.path.abspath(p.nedo_root)
-        run_py = pathlib.Path(bpy.path.abspath(p.repo_root)) / "worker" / "run.py"
+        run_py = repo_root() / "worker" / "run.py"
         log = open(job_dir / "worker.log", "w")
-        NEWTON_OT_bake._process = subprocess.Popen([bpy.path.abspath(python), str(run_py), str(job_dir)], env=env, stdout=log, stderr=subprocess.STDOUT)
+        NEWTON_OT_bake._process = subprocess.Popen([python, str(run_py), str(job_dir)], env=env, stdout=log, stderr=subprocess.STDOUT)
         self.job_dir, self.cloth_names, self.job_mod = job_dir, cloth_names, job_mod
         settings.status = f"Running {settings.solver} on {settings.device}..."
         if self.wait:
@@ -305,8 +493,8 @@ class LiveSession:
         self.error = ""
         self.sync_mode = scene.sync_mode
         scene.sync_mode = "NONE"
-        python = bpy.path.abspath(getattr(p, f"python_{context.scene.newton.solver}"))
-        live_py = pathlib.Path(bpy.path.abspath(p.repo_root)) / "worker" / "live.py"
+        python = worker_python(context.scene.newton.solver)
+        live_py = repo_root() / "worker" / "live.py"
         self.log = open(job_dir / "live.log", "w")
         self.process = subprocess.Popen([python, str(live_py), str(job_dir)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log)
         self.apply(self.receive(), scene.frame_current)
@@ -381,7 +569,7 @@ class LiveSession:
                 cache.show_viewport = True
         if take is None:
             return 0
-        job_mod = import_job_module(prefs().repo_root)
+        job_mod = import_job_module()
         start = 0
         for i, n in enumerate(self.sizes):
             job_mod.save_result(self.job_dir, i, take[:, start : start + n])
@@ -431,6 +619,7 @@ class NEWTON_OT_live(bpy.types.Operator):
             context.scene.frame_set(context.scene.frame_start)
             job_mod, job_dir, cloth_names = export_job(context, live=True)
             settings.status = "Starting the live worker..."
+            report_warnings(self, context)
             _live = LiveSession(context, job_mod, job_dir, cloth_names)
         except Exception as error:
             _live = None
@@ -449,39 +638,59 @@ class NEWTON_PT_panel(bpy.types.Panel):
 
     def draw(self, context):
         layout, settings = self.layout, context.scene.newton
-        layout.prop(settings, "solver")
-        layout.prop(settings, "device")
-        if settings.device not in SUPPORTED_DEVICES[settings.solver]:
-            layout.label(text=f"This solver runs on: {', '.join(SUPPORTED_DEVICES[settings.solver])}", icon="ERROR")
-        row = layout.row()
-        row.prop(settings, "iterations")
-        row.prop(settings, "substeps")
-        layout.prop(settings, "self_contact")
-        layout.prop(settings, "cache_dir")
+
+        box = layout.box()
+        box.label(text="1. Scene", icon="SCENE_DATA")
+        row = box.row(align=True)
+        row.operator(NEWTON_OT_add_cloth.bl_idname, icon="MOD_CLOTH")
+        row.operator(NEWTON_OT_make_collider.bl_idname, icon="MOD_PHYSICS")
+        box.operator(NEWTON_OT_pin_selected.bl_idname, icon="PINNED")
         obj = context.active_object
         if obj is not None and obj.type == "MESH":
-            box = layout.box()
-            box.label(text=obj.name)
-            box.prop(obj, "newton_role", text="Role")
-            if obj.newton_role == "CLOTH":
-                box.label(text="Pins: vertex group named 'Pin'")
-        layout.operator(NEWTON_OT_bake.bl_idname, icon="PHYSICS")
+            box.prop(obj, "newton_role", text=f"{obj.name} role")
+        cloths, colliders = scene_objects(context.scene)
+        box.label(text=f"{len(cloths)} cloth, {len(colliders)} collider" + ("" if len(colliders) == 1 else "s"))
+
+        box = layout.box()
+        box.label(text="2. Solver", icon="PHYSICS")
+        box.prop(settings, "solver", text="")
+        box.prop(settings, "device")
+        if settings.device not in SUPPORTED_DEVICES[settings.solver]:
+            box.label(text=f"Runs on: {', '.join(SUPPORTED_DEVICES[settings.solver])}", icon="ERROR")
+        box.prop(settings, "iterations")
+        if settings.solver == "newton_vbd":
+            box.prop(settings, "substeps")
+        if settings.solver != "nedo_metal":
+            box.prop(settings, "self_contact")
+
+        box = layout.box()
+        box.label(text="3. Run", icon="PLAY")
         if _live is None:
-            layout.operator(NEWTON_OT_live.bl_idname, text="Live", icon="PLAY")
+            row = box.row(align=True)
+            row.scale_y = 1.4
+            row.operator(NEWTON_OT_live.bl_idname, text="Live", icon="PLAY")
+            row.operator(NEWTON_OT_bake.bl_idname, text="Bake", icon="FILE_CACHE")
         else:
-            row = layout.row(align=True)
-            row.operator(NEWTON_OT_live.bl_idname, text="Stop Live (keep take)", icon="SNAP_FACE").stop = True
+            box.label(text="Press Play. Move colliders while it plays", icon="INFO")
+            row = box.row(align=True)
+            row.operator(NEWTON_OT_live.bl_idname, text="Stop and keep", icon="CHECKMARK").stop = True
             op = row.operator(NEWTON_OT_live.bl_idname, text="Discard", icon="X")
             op.stop, op.keep = True, False
-            layout.label(text=f"{_live.ms:.0f} ms/frame" + (f"  Error: {_live.error}" if _live.error else ""))
-        row = layout.row()
-        row.operator(NEWTON_OT_export_job.bl_idname, icon="EXPORT")
-        row.operator(NEWTON_OT_import_result.bl_idname, icon="IMPORT")
+            if _live.error:
+                box.label(text=_live.error, icon="ERROR")
         if settings.status:
-            layout.label(text=settings.status)
+            box.label(text=settings.status)
+
+        header, body = layout.panel("newton_advanced", default_closed=True)
+        header.label(text="Advanced")
+        if body:
+            body.prop(settings, "cache_dir")
+            row = body.row(align=True)
+            row.operator(NEWTON_OT_export_job.bl_idname, icon="EXPORT")
+            row.operator(NEWTON_OT_import_result.bl_idname, icon="IMPORT")
 
 
-CLASSES = (NewtonBlenderPreferences, NewtonSceneSettings, NEWTON_OT_export_job, NEWTON_OT_import_result, NEWTON_OT_bake, NEWTON_OT_live, NEWTON_PT_panel)
+CLASSES = (NewtonBlenderPreferences, NewtonSceneSettings, NEWTON_OT_add_cloth, NEWTON_OT_make_collider, NEWTON_OT_pin_selected, NEWTON_OT_export_job, NEWTON_OT_import_result, NEWTON_OT_bake, NEWTON_OT_live, NEWTON_PT_panel)
 
 
 def register():
