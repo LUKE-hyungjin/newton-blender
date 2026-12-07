@@ -1,0 +1,15 @@
+schema_version = "1.0.0"
+
+id = "newton_blender"
+version = "0.1.0"
+name = "Newton Blender"
+tagline = "Bake cloth with Newton and NeDO solvers"
+maintainer = "LUKE-hyungjin"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+website = "https://github.com/LUKE-hyungjin/newton-blender"
+tags = ["Physics", "Animation"]
+
+[permissions]
+files = "Writes simulation jobs and point caches next to the .blend file"
