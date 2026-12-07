@@ -96,7 +96,19 @@ class NewtonSceneSettings(bpy.types.PropertyGroup):
     cloth_height: bpy.props.FloatProperty(name="Height", default=0.8, unit="LENGTH", description="How far above the 3D cursor Add Cloth puts the sheet")
 
 
-ROLE_ITEMS = [("NONE", "None", ""), ("CLOTH", "Cloth", "Simulated by the solver"), ("COLLIDER", "Collider", "Animated obstacle")]
+# What each object is to Newton. Blender saves enums by number; the first three keep their original numbers.
+TYPE_ITEMS = [
+    ("NONE", "None", "Not part of the simulation", "BLANK1", 0),
+    ("CLOTH", "Cloth", "A sheet the solver simulates", "MOD_CLOTH", 1),
+    ("COLLIDER", "Collider", "An obstacle that follows its animation", "MOD_PHYSICS", 2),
+    ("RIGID_BODY", "Rigid Body (coming soon)", "A solid that moves as one piece. Not simulated yet", "RIGID_BODY", 4),
+    ("SOFT_BODY", "Soft Body (coming soon)", "A solid that deforms. Not simulated yet", "MOD_SOFT", 3),
+]
+TYPE_NAMES = {"CLOTH": "cloth", "COLLIDER": "collider", "RIGID_BODY": "rigid body", "SOFT_BODY": "soft body"}
+TYPE_PLURALS = {"CLOTH": "cloths", "COLLIDER": "colliders", "RIGID_BODY": "rigid bodies", "SOFT_BODY": "soft bodies"}
+# Which simulated types each solver handles. Colliders work with every solver.
+SOLVER_TYPES = {"nedo_metal": {"CLOTH"}, "nedo_official": {"CLOTH"}, "newton_vbd": {"CLOTH"}, "newton_xpbd": {"CLOTH"}}
+SIMULATED_TYPES = set().union(*SOLVER_TYPES.values())
 
 
 def world_verts(obj, depsgraph, evaluated):
@@ -145,6 +157,21 @@ def import_job_module():
     return job
 
 
+def type_counts(scene):
+    counts = {}
+    for o in scene.objects:
+        if o.type == "MESH" and o.newton_role != "NONE":
+            counts[o.newton_role] = counts.get(o.newton_role, 0) + 1
+    return counts
+
+
+def describe_counts(counts):
+    if not counts:
+        return "Nothing in the simulation yet"
+    order = [t for t, *_ in TYPE_ITEMS if t in counts]
+    return ", ".join(f"{counts[t]} {TYPE_NAMES[t] if counts[t] == 1 else TYPE_PLURALS[t]}" for t in order)
+
+
 def scene_objects(scene):
     meshes = [o for o in scene.objects if o.type == "MESH"]
     return [o for o in meshes if o.newton_role == "CLOTH"], [o for o in meshes if o.newton_role == "COLLIDER"]
@@ -177,8 +204,14 @@ def preflight(context):
     if settings.device not in SUPPORTED_DEVICES[settings.solver]:
         errors.append(f"This solver runs on {', '.join(SUPPORTED_DEVICES[settings.solver])}. Change Device")
     cloths, colliders = scene_objects(scene)
+    counts = type_counts(scene)
+    for kind in counts:
+        if kind not in SIMULATED_TYPES and kind != "COLLIDER":
+            warnings.append(f"Ignoring {describe_counts({kind: counts[kind]})}: {TYPE_PLURALS[kind]} are coming in a later release")
+        elif kind in SIMULATED_TYPES and kind not in SOLVER_TYPES[settings.solver]:
+            errors.append(f"This solver doesn't simulate {TYPE_PLURALS[kind]}. Pick another solver")
     if not cloths:
-        errors.append("No cloth in the scene. Press Add Cloth, or set a mesh's Role to Cloth")
+        errors.append("Nothing to simulate. Press Add Cloth, or set a mesh's Newton Type to Cloth")
     nedo = settings.solver.startswith("nedo")
     if scene.render.fps_base != 1.0:
         errors.append("Fractional frame rates (such as 29.97) aren't supported yet. Use a whole number in Output > Format")
@@ -679,6 +712,8 @@ def has_bake(scene):
 
 def draw_solver(layout, settings):
     layout.prop(settings, "solver")
+    handles = ", ".join(TYPE_NAMES[t] for t, *_ in TYPE_ITEMS if t in SOLVER_TYPES[settings.solver])
+    layout.label(text=f"Simulates: {handles}", icon="INFO")
     layout.prop(settings, "device")
     if settings.device not in SUPPORTED_DEVICES[settings.solver]:
         layout.label(text=f"This solver runs on {', '.join(SUPPORTED_DEVICES[settings.solver])}", icon="ERROR")
@@ -728,28 +763,31 @@ class NEWTON_PT_object(bpy.types.Panel):
 
     def draw(self, context):
         obj, layout = context.object, self.layout
-        layout.row().prop(obj, "newton_role", expand=True)
-        if obj.parent and obj.name.endswith("_collider") and obj.newton_role == "COLLIDER":
+        layout.prop(obj, "newton_role", text="Type")
+        kind = obj.newton_role
+        if obj.parent and obj.name.endswith("_collider") and kind == "COLLIDER":
             layout.label(text=f"Closed stand-in that follows '{obj.parent.name}'", icon="LINKED")
-        elif obj.newton_role == "CLOTH":
-            col = layout.column()
-            col.prop_search(obj, "newton_pin_group", obj, "vertex_groups", text="Pin Group")
-            col.operator(NEWTON_OT_pin_selected.bl_idname, icon="PINNED")
+        elif kind == "CLOTH":
+            box = layout.box()
+            box.prop_search(obj, "newton_pin_group", obj, "vertex_groups", text="Pin Group")
+            box.operator(NEWTON_OT_pin_selected.bl_idname, icon="PINNED")
             r = mesh_report(obj)
-            col.label(text=f"{r['verts']} vertices, {r['mean_edge'] * 100:.1f} cm edges, {max(obj.dimensions):.2f} m across")
-        elif obj.newton_role == "COLLIDER":
+            box.label(text=f"{r['verts']} vertices, {r['mean_edge'] * 100:.1f} cm edges, {max(obj.dimensions):.2f} m across")
+        elif kind == "COLLIDER":
             r = mesh_report(obj, context.evaluated_depsgraph_get())
             if r["boundary"] or r["nonmanifold"]:
                 layout.label(text="Open mesh. NeDO needs a closed collider", icon="ERROR")
                 layout.operator(NEWTON_OT_make_collider.bl_idname, text="Add Closed Stand-in", icon="MOD_REMESH")
             else:
                 layout.label(text="Closed mesh", icon="CHECKMARK")
+        elif kind not in SIMULATED_TYPES and kind != "NONE":
+            layout.label(text=f"{TYPE_PLURALS[kind].capitalize()} are coming in a later release. Ignored for now", icon="INFO")
 
 
 class NEWTON_PT_scene(bpy.types.Panel):
     """Solver-wide settings and the bake, in Properties > Scene."""
 
-    bl_label = "Newton Simulation"
+    bl_label = "Newton World"
     bl_space_type = "PROPERTIES"
     bl_region_type = "WINDOW"
     bl_context = "scene"
@@ -757,9 +795,8 @@ class NEWTON_PT_scene(bpy.types.Panel):
     def draw(self, context):
         layout, settings = self.layout, context.scene.newton
         layout.use_property_split = True
+        layout.label(text=describe_counts(type_counts(context.scene)), icon="OUTLINER_OB_MESH")
         draw_solver(layout, settings)
-        cloths, colliders = scene_objects(context.scene)
-        layout.label(text=f"{len(cloths)} cloth, {len(colliders)} collider" + ("" if len(colliders) == 1 else "s"), icon="OUTLINER_OB_MESH")
 
 
 class NEWTON_PT_scene_quality(bpy.types.Panel):
@@ -823,18 +860,27 @@ class NEWTON_PT_sidebar(bpy.types.Panel):
 
     def draw(self, context):
         layout, settings = self.layout, context.scene.newton
-        col = layout.column(align=True)
+
+        box = layout.box()
+        box.label(text="Add", icon="ADD")
+        col = box.column(align=True)
         col.prop(settings, "cloth_size")
         col.prop(settings, "cloth_resolution")
-        col.label(text=f"{settings.cloth_size / (settings.cloth_resolution - 1) * 100:.1f} cm between vertices, {settings.cloth_resolution ** 2} vertices")
-        col.operator(NEWTON_OT_add_cloth.bl_idname, icon="MOD_CLOTH")
-        layout.operator(NEWTON_OT_make_collider.bl_idname, text="Make Selected Collider", icon="MOD_PHYSICS")
+        col.label(text=f"{settings.cloth_size / (settings.cloth_resolution - 1) * 100:.1f} cm spacing, {settings.cloth_resolution ** 2} vertices")
+        col.operator(NEWTON_OT_add_cloth.bl_idname, text="Cloth", icon="MOD_CLOTH")
+        box.label(text="Rigid and soft bodies: coming soon", icon="TIME")
+
+        box = layout.box()
+        box.label(text="Selected Objects", icon="RESTRICT_SELECT_OFF")
+        box.operator(NEWTON_OT_make_collider.bl_idname, text="Make Collider", icon="MOD_PHYSICS")
         obj = context.active_object
         if obj is not None and obj.type == "MESH":
-            layout.prop(obj, "newton_role", text="Role")
-        layout.separator()
-        draw_solver(layout, settings)
-        draw_run(layout, context)
+            box.prop(obj, "newton_role", text=obj.name)
+
+        box = layout.box()
+        box.label(text=describe_counts(type_counts(context.scene)), icon="WORLD")
+        draw_solver(box, settings)
+        draw_run(box, context)
 
 
 CLASSES = (
@@ -861,7 +907,7 @@ def register():
     for cls in CLASSES:
         bpy.utils.register_class(cls)
     bpy.types.Scene.newton = bpy.props.PointerProperty(type=NewtonSceneSettings)
-    bpy.types.Object.newton_role = bpy.props.EnumProperty(name="Newton role", items=ROLE_ITEMS)
+    bpy.types.Object.newton_role = bpy.props.EnumProperty(name="Newton Type", items=TYPE_ITEMS, description="What this object is to the Newton simulation")
     bpy.types.Object.newton_pin_group = bpy.props.StringProperty(name="Pin Group", default="Pin", description="Vertex group whose vertices stay where they are")
 
 
