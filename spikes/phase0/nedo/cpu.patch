@@ -1,0 +1,113 @@
+diff --git a/nedo/collision/__init__.py b/nedo/collision/__init__.py
+index b59440d..f66e05a 100644
+--- a/nedo/collision/__init__.py
++++ b/nedo/collision/__init__.py
+@@ -1,7 +1,10 @@
+ from .body import BodyContactQuery, triangle_closest_point
+ from .dat import DAT
+ from .hash import Detector, GridQuery, SurfaceDetector
+-from .hash_kernels import pack
++try:
++    from .hash_kernels import pack
++except ImportError:
++    pack = None
+ from .joint import BodyDAT, JointBodyConfig
+ 
+ __all__ = ["BodyContactQuery", "triangle_closest_point", "DAT", "Detector", "GridQuery",
+diff --git a/nedo/collision/hash.py b/nedo/collision/hash.py
+index 652f980..0e74b96 100644
+--- a/nedo/collision/hash.py
++++ b/nedo/collision/hash.py
+@@ -1,18 +1,22 @@
+ from dataclasses import dataclass, replace
+ 
+ import torch
+-import triton
+ 
+ from ..config import SolverConfig
+ from ..state import ContactPairs
+-from .hash_kernels import (
+-    grid_centers_extent,
+-    grid_keys_histogram,
+-    pack,
+-    pack_primitives,
+-    query_contacts,
+-    query_cross_edges,
+-)
++
++try:
++    import triton
++    from .hash_kernels import (
++        grid_centers_extent,
++        grid_keys_histogram,
++        pack,
++        pack_primitives,
++        query_contacts,
++        query_cross_edges,
++    )
++except ImportError:
++    triton = None
+ 
+ _DEFAULT_ROW_CAPACITY = {"vt": 256, "ee": 512}
+ 
+diff --git a/nedo/config.py b/nedo/config.py
+index 1adad30..0783536 100644
+--- a/nedo/config.py
++++ b/nedo/config.py
+@@ -93,7 +93,7 @@ def load_config(path: str | Path) -> Config:
+ 
+ def resolve_device() -> torch.device:
+     if not torch.cuda.is_available():
+-        raise RuntimeError("NeDO requires a CUDA GPU")
++        return torch.device("cpu")
+     return torch.device("cuda", torch.cuda.current_device())
+ 
+ 
+diff --git a/nedo/nn/__init__.py b/nedo/nn/__init__.py
+index dced5c1..4a6bc81 100644
+--- a/nedo/nn/__init__.py
++++ b/nedo/nn/__init__.py
+@@ -1,4 +1,7 @@
+-from .fused import FusedOptimizer
++try:
++    from .fused import FusedOptimizer
++except ImportError:
++    FusedOptimizer = None
+ from .network import LearnedOptimizer, MeshGraph
+ 
+ __all__ = ["FusedOptimizer", "LearnedOptimizer", "MeshGraph"]
+diff --git a/nedo/solver/solver.py b/nedo/solver/solver.py
+index d4f95db..aa5c223 100644
+--- a/nedo/solver/solver.py
++++ b/nedo/solver/solver.py
+@@ -6,7 +6,7 @@ import torch
+ from ..collision import BodyContactQuery, DAT, Detector, SurfaceDetector
+ from ..config import SolverConfig
+ from ..energy import Energy, StitchEnergy, TetEnergy, scalar_terms
+-from ..nn.fused import FusedOptimizer
++from ..nn import FusedOptimizer
+ from ..nn.network import MeshGraph
+ from ..state import ContactPairs, ContactSnapshot, Control, History, State
+ 
+@@ -79,7 +79,7 @@ class Solver:
+         return projected
+ 
+     def inference_network(self):
+-        if not FusedOptimizer.supports(self.network):
++        if FusedOptimizer is None or not FusedOptimizer.supports(self.network):
+             return self.network
+         version = (id(self.network), tuple(p._version for p in self.network.parameters()))
+         if self._fused_cache is None or self._fused_cache[0] != version:
+diff --git a/nedo/warp_utils.py b/nedo/warp_utils.py
+index 1b12520..dc73d44 100644
+--- a/nedo/warp_utils.py
++++ b/nedo/warp_utils.py
+@@ -68,7 +68,7 @@ class KernelLauncher:
+ 
+     def launch(self, kernel, count, inputs, *, device=None):
+         dev = _arg_device(inputs[0]) if device is None else device
+-        stream = wp.get_stream(dev)
++        stream = wp.get_stream(dev) if wp.get_device(dev).is_cuda else None
+         key = (kernel, stream)
+         cached = self.commands.get(key)
+         keys = [_param_key(value) for value in inputs]

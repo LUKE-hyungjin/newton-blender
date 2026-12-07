@@ -1,0 +1,20 @@
+--- a/newton/_src/solvers/vbd/interval_arithmetic.py
++++ b/newton/_src/solvers/vbd/interval_arithmetic.py
+@@ -39,6 +39,8 @@
+     """
+ #if defined(__CUDA_ARCH__)
+ return nextafterf(value, INFINITY);
++#elif defined(__METAL_VERSION__)
++return metal::nextafter(value, INFINITY);
+ #else
+ return __builtin_nextafterf(value, INFINITY);
+ #endif
+@@ -54,6 +56,8 @@
+     """
+ #if defined(__CUDA_ARCH__)
+ return nextafterf(value, -INFINITY);
++#elif defined(__METAL_VERSION__)
++return metal::nextafter(value, -INFINITY);
+ #else
+ return __builtin_nextafterf(value, -INFINITY);
+ #endif

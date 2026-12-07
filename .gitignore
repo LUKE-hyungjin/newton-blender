@@ -1,0 +1,8 @@
+.blender_site/
+__pycache__/
+*.pc2
+out/
+.venv/
+spikes/phase0/*/vendor/
+spikes/phase0/*/.venv/
+*.npy
