@@ -24,8 +24,7 @@ addon_utils.enable("newton_blender", default_set=True)
 p = bpy.context.preferences.addons["newton_blender"].preferences
 p.repo_root = str(REPO)
 p.nedo_root = os.environ.get("NEDO_ROOT", "")
-setattr(p, f"python_{device}", os.environ["NEWTON_PYTHON"])
-p.python_nedo = os.environ["NEWTON_PYTHON"]
+setattr(p, f"python_{solver}", os.environ["NEWTON_PYTHON"])
 
 scene = bpy.context.scene
 scene.frame_start, scene.frame_end, scene.render.fps = 1, 1 + frames, 60

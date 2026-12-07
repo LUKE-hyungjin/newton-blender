@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Newton Blender: bake cloth with Newton or NeDO in an external worker process and play it back with Mesh Cache."""
 
+import json
 import os
 import pathlib
 import struct
@@ -34,13 +35,13 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
 
     repo_root: bpy.props.StringProperty(name="newton-blender checkout", subtype="DIR_PATH", description="Folder that holds worker/run.py")
     nedo_root: bpy.props.StringProperty(name="NeDO checkout", subtype="DIR_PATH", description="Official NeDO repository (for the NeDO official solver)")
-    python_cpu: bpy.props.StringProperty(name="Python for CPU", subtype="FILE_PATH")
-    python_metal: bpy.props.StringProperty(name="Python for Metal", subtype="FILE_PATH", description="Environment with warp-metal")
-    python_cuda: bpy.props.StringProperty(name="Python for CUDA", subtype="FILE_PATH")
-    python_nedo: bpy.props.StringProperty(name="Python for NeDO (official)", subtype="FILE_PATH", description="Environment with torch for the official NeDO code. Empty uses the per-device Python")
+    python_newton_vbd: bpy.props.StringProperty(name="Python for Newton VBD", subtype="FILE_PATH", description="Environment with newton and warp (plus warp-metal for Metal)")
+    python_nedo_official: bpy.props.StringProperty(name="Python for NeDO (official)", subtype="FILE_PATH", description="Environment with torch and the official NeDO code (Linux + CUDA for self-contact)")
+    python_nedo_metal: bpy.props.StringProperty(name="Python for NeDO-Metal", subtype="FILE_PATH", description="NeDO-Metal's uv environment")
+    python_nedo_warp: bpy.props.StringProperty(name="Python for NeDO (Warp port)", subtype="FILE_PATH")
 
     def draw(self, context):
-        for name in ("repo_root", "nedo_root", "python_cpu", "python_metal", "python_cuda", "python_nedo"):
+        for name in ("repo_root", "nedo_root", "python_newton_vbd", "python_nedo_official", "python_nedo_metal", "python_nedo_warp"):
             self.layout.prop(self, name)
 
 
@@ -103,6 +104,102 @@ def import_job_module(repo_root):
     return job
 
 
+def export_job(context):
+    """Write the scene as a job directory. Returns (job_module, job_dir, cloth_names), or raises ValueError."""
+    scene, settings, p = context.scene, context.scene.newton, prefs()
+    if not p.repo_root:
+        raise ValueError("Set the newton-blender checkout in the add-on preferences")
+    job_mod = import_job_module(p.repo_root)
+    cloths = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "CLOTH"]
+    colliders = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "COLLIDER"]
+    if not cloths:
+        raise ValueError("Mark at least one mesh as Cloth in the Newton panel")
+
+    frame_start, frame_end = scene.frame_start, scene.frame_end
+    depsgraph = context.evaluated_depsgraph_get()
+    scene.frame_set(frame_start)
+    job_cloths = [job_mod.Cloth(world_verts(o, depsgraph, False), triangles(o, depsgraph, False), pinned_indices(o)) for o in cloths]
+    collider_tris = [triangles(o, depsgraph, True) for o in colliders]
+    collider_frames = [[] for _ in colliders]
+    for f in range(frame_start, frame_end + 1):
+        scene.frame_set(f)
+        depsgraph = context.evaluated_depsgraph_get()
+        for out, o in zip(collider_frames, colliders):
+            out.append(world_verts(o, depsgraph, True))
+    scene.frame_set(frame_start)
+    job_colliders = [job_mod.Collider(np.stack(v), t) for v, t in zip(collider_frames, collider_tris)]
+
+    job_settings = job_mod.JobSettings(
+        solver=settings.solver,
+        device=settings.device,
+        frames=frame_end - frame_start,
+        fps=scene.render.fps,
+        substeps=settings.substeps,
+        iterations=settings.iterations,
+        self_contact=settings.self_contact,
+    )
+    cache = pathlib.Path(bpy.path.abspath(settings.cache_dir)) if bpy.data.filepath else pathlib.Path(tempfile.gettempdir()) / "newton_cache"
+    job_dir = cache / f"job_{time.strftime('%Y%m%d_%H%M%S')}"
+    job_mod.save_job(job_dir, job_mod.Job(job_settings, job_cloths, job_colliders))
+    names = [o.name for o in cloths]
+    (job_dir / "blender.json").write_text(json.dumps({"cloths": names}))
+    return job_mod, job_dir, names
+
+
+def attach_results(context, job_mod, job_dir, cloth_names):
+    scene = context.scene
+    for i, name in enumerate(cloth_names):
+        obj = scene.objects[name]
+        world = job_mod.load_result(job_dir, i)
+        inv = np.array(obj.matrix_world.inverted(), np.float32)
+        local = world @ inv[:3, :3].T + inv[:3, 3]
+        pc2 = job_dir / f"{name}.pc2"
+        write_pc2(pc2, local)
+        mod = obj.modifiers.get("NewtonCache") or obj.modifiers.new("NewtonCache", "MESH_CACHE")
+        mod.cache_format, mod.filepath, mod.frame_start = "PC2", str(pc2), float(scene.frame_start)
+        obj.modifiers.move(obj.modifiers.find(mod.name), 0)
+
+
+class NEWTON_OT_export_job(bpy.types.Operator):
+    bl_idname = "newton.export_job"
+    bl_label = "Export Job"
+    bl_description = "Write the scene as a job folder to run on another machine with worker/run.py"
+
+    def execute(self, context):
+        try:
+            _, job_dir, _ = export_job(context)
+        except ValueError as error:
+            self.report({"ERROR"}, str(error))
+            return {"CANCELLED"}
+        context.scene.newton.status = f"Exported {job_dir}"
+        self.report({"INFO"}, f"Job written to {job_dir}")
+        return {"FINISHED"}
+
+
+class NEWTON_OT_import_result(bpy.types.Operator):
+    bl_idname = "newton.import_result"
+    bl_label = "Import Result"
+    bl_description = "Attach the result of a job that was run elsewhere"
+
+    directory: bpy.props.StringProperty(subtype="DIR_PATH")
+
+    def invoke(self, context, event):
+        context.window_manager.fileselect_add(self)
+        return {"RUNNING_MODAL"}
+
+    def execute(self, context):
+        job_dir = pathlib.Path(bpy.path.abspath(self.directory))
+        job_mod = import_job_module(prefs().repo_root)
+        progress = job_mod.read_progress(job_dir) or {}
+        if progress.get("status") != "done":
+            self.report({"ERROR"}, f"{job_dir} has no finished result (status: {progress.get('status')})")
+            return {"CANCELLED"}
+        names = json.loads((job_dir / "blender.json").read_text())["cloths"]
+        attach_results(context, job_mod, job_dir, names)
+        context.scene.newton.status = f"Imported, {progress['ms_per_frame']:.0f} ms/frame"
+        return {"FINISHED"}
+
+
 class NEWTON_OT_bake(bpy.types.Operator):
     bl_idname = "newton.bake"
     bl_label = "Bake"
@@ -114,48 +211,16 @@ class NEWTON_OT_bake(bpy.types.Operator):
     _process = None
 
     def execute(self, context):
-        scene, settings, p = context.scene, context.scene.newton, prefs()
-        if not p.repo_root:
-            self.report({"ERROR"}, "Set the newton-blender checkout in the add-on preferences")
-            return {"CANCELLED"}
-        job_mod = import_job_module(p.repo_root)
-        cloths = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "CLOTH"]
-        colliders = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "COLLIDER"]
-        if not cloths:
-            self.report({"ERROR"}, "Mark at least one mesh as Cloth in the Newton panel")
+        settings, p = context.scene.newton, prefs()
+        try:
+            job_mod, job_dir, cloth_names = export_job(context)
+        except ValueError as error:
+            self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
 
-        frame_start, frame_end = scene.frame_start, scene.frame_end
-        frames = frame_end - frame_start
-        depsgraph = context.evaluated_depsgraph_get()
-        scene.frame_set(frame_start)
-        job_cloths = [job_mod.Cloth(world_verts(o, depsgraph, False), triangles(o, depsgraph, False), pinned_indices(o)) for o in cloths]
-        collider_tris = [triangles(o, depsgraph, True) for o in colliders]
-        collider_frames = [[] for _ in colliders]
-        for f in range(frame_start, frame_end + 1):
-            scene.frame_set(f)
-            depsgraph = context.evaluated_depsgraph_get()
-            for out, o in zip(collider_frames, colliders):
-                out.append(world_verts(o, depsgraph, True))
-        scene.frame_set(frame_start)
-        job_colliders = [job_mod.Collider(np.stack(v), t) for v, t in zip(collider_frames, collider_tris)]
-
-        job_settings = job_mod.JobSettings(
-            solver=settings.solver,
-            device=settings.device,
-            frames=frames,
-            fps=scene.render.fps,
-            substeps=settings.substeps,
-            iterations=settings.iterations,
-            self_contact=settings.self_contact,
-        )
-        cache = pathlib.Path(bpy.path.abspath(settings.cache_dir)) if bpy.data.filepath else pathlib.Path(tempfile.gettempdir()) / "newton_cache"
-        job_dir = cache / f"job_{time.strftime('%Y%m%d_%H%M%S')}"
-        job_mod.save_job(job_dir, job_mod.Job(job_settings, job_cloths, job_colliders))
-
-        python = (p.python_nedo if settings.solver == "nedo_official" and p.python_nedo else None) or getattr(p, f"python_{settings.device}")
+        python = getattr(p, f"python_{settings.solver}")
         if not python:
-            self.report({"ERROR"}, f"Set 'Python for {settings.device.upper()}' in the add-on preferences")
+            self.report({"ERROR"}, f"Set the Python for {settings.solver} in the add-on preferences")
             return {"CANCELLED"}
         env = dict(os.environ)
         if p.nedo_root:
@@ -163,7 +228,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
         run_py = pathlib.Path(bpy.path.abspath(p.repo_root)) / "worker" / "run.py"
         log = open(job_dir / "worker.log", "w")
         NEWTON_OT_bake._process = subprocess.Popen([bpy.path.abspath(python), str(run_py), str(job_dir)], env=env, stdout=log, stderr=subprocess.STDOUT)
-        self.job_dir, self.cloth_names, self.job_mod = job_dir, [o.name for o in cloths], job_mod
+        self.job_dir, self.cloth_names, self.job_mod = job_dir, cloth_names, job_mod
         settings.status = f"Running {settings.solver} on {settings.device}..."
         if self.wait:
             NEWTON_OT_bake._process.wait()
@@ -172,7 +237,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
                 print(progress.get("error") or (job_dir / "worker.log").read_text()[-2000:])
                 self.report({"ERROR"}, "Worker failed")
                 return {"CANCELLED"}
-            self.attach_results(context)
+            attach_results(context, job_mod, job_dir, cloth_names)
             settings.status = f"Done, {progress['ms_per_frame']:.0f} ms/frame"
             return {"FINISHED"}
         self._timer = context.window_manager.event_timer_add(0.5, window=context.window)
@@ -198,21 +263,8 @@ class NEWTON_OT_bake(bpy.types.Operator):
             print(error)
             self.report({"ERROR"}, "Worker failed; see the system console or worker.log")
             return self.finish(context, "Failed: " + error.strip().splitlines()[-1] if error.strip() else "Failed")
-        self.attach_results(context)
+        attach_results(context, self.job_mod, self.job_dir, self.cloth_names)
         return self.finish(context, f"Done, {progress['ms_per_frame']:.0f} ms/frame")
-
-    def attach_results(self, context):
-        scene = context.scene
-        for i, name in enumerate(self.cloth_names):
-            obj = scene.objects[name]
-            world = self.job_mod.load_result(self.job_dir, i)
-            inv = np.array(obj.matrix_world.inverted(), np.float32)
-            local = world @ inv[:3, :3].T + inv[:3, 3]
-            pc2 = self.job_dir / f"{name}.pc2"
-            write_pc2(pc2, local)
-            mod = obj.modifiers.get("NewtonCache") or obj.modifiers.new("NewtonCache", "MESH_CACHE")
-            mod.cache_format, mod.filepath, mod.frame_start = "PC2", str(pc2), float(scene.frame_start)
-            obj.modifiers.move(obj.modifiers.find(mod.name), 0)
 
     def finish(self, context, status):
         context.window_manager.event_timer_remove(self._timer)
@@ -245,11 +297,14 @@ class NEWTON_PT_panel(bpy.types.Panel):
             if obj.newton_role == "CLOTH":
                 box.label(text="Pins: vertex group named 'Pin'")
         layout.operator(NEWTON_OT_bake.bl_idname, icon="PHYSICS")
+        row = layout.row()
+        row.operator(NEWTON_OT_export_job.bl_idname, icon="EXPORT")
+        row.operator(NEWTON_OT_import_result.bl_idname, icon="IMPORT")
         if settings.status:
             layout.label(text=settings.status)
 
 
-CLASSES = (NewtonBlenderPreferences, NewtonSceneSettings, NEWTON_OT_bake, NEWTON_PT_panel)
+CLASSES = (NewtonBlenderPreferences, NewtonSceneSettings, NEWTON_OT_export_job, NEWTON_OT_import_result, NEWTON_OT_bake, NEWTON_PT_panel)
 
 
 def register():
