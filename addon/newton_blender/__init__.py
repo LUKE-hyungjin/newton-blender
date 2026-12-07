@@ -21,7 +21,8 @@ SOLVER_ITEMS = [
     ("nedo_metal", "NeDO (Apple GPU)", "NeDO through NeDO-Metal, an MLX + Metal port. Metal only", "", 1),
     ("nedo_official", "NeDO (NVIDIA GPU)", "The official NeDO code. CUDA on Linux or WSL2 only", "", 0),
     ("newton_vbd", "Newton VBD", "Newton's Vertex Block Descent cloth solver", "", 3),
-    ("newton_xpbd", "Newton XPBD (experimental)", "Newton's XPBD solver with spring cloth. Stretchy: Newton 1.8's XPBD springs diverge when stiffer", "", 4),
+    # Newton XPBD (number 4) is hidden: Newton 1.8's XPBD adds spring corrections without averaging, so cloth
+    # springs diverge unless soft and stretchy. The backend stays in worker/backends/newton_cloth.py.
 ]
 SUPPORTED_DEVICES = {
     "nedo_metal": ("metal",),
@@ -133,7 +134,7 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
             self.layout.label(text="Paths below are inside WSL. Leave them empty to use what scripts/setup_wsl.sh made")
         else:
             self.layout.label(text="Leave these empty to use the checkout and the environments made by scripts/setup_mac.sh")
-        for name in ("repo_root", "nedo_root", "python_nedo_metal", "python_newton_vbd", "python_newton_xpbd", "python_nedo_official"):
+        for name in ("repo_root", "nedo_root", "python_nedo_metal", "python_newton_vbd", "python_nedo_official"):
             self.layout.prop(self, name)
 
 
