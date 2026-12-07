@@ -20,9 +20,9 @@ SHOTS:   0-90     HOOK  b_blender_default full frame plays (40 mm layer gap, Sel
          645-795  PLATFORMS split: Mac live (left) and Windows live (right). Labels "Mac, Apple M3 Pro, Metal: 122 ms/frame (shown 3.7x)"
                   and "Windows, RTX A4000, CUDA: 28 ms/frame (about real time)".
          795-915  PAYOFF hero_nedo full frame, normal speed. Label "Rendered in Blender (EEVEE)". Riser into impact at 26.5 s.
-         915-1005 NUMBER "28 s" (blue) vs "61 s" landing with a pop. Line: "Three layers over Suzanne, Apple M3 Pro.
-                  NeDO vs Blender Cloth at quality 10, the only Blender setting that held."
-         1005-1125 END CARD mark "newton-blender" wipes in, "github.com/LUKE-hyungjin/newton-blender", credits line
+         915-1050 DANCE dance_nedo full frame: the NeDO ballet example (dress and top) baked through the add-on in Blender. Title
+                  "A dress and a top, NeDO", credit "Dance motion and garments: NeDO examples (AMASS motion), non-commercial".
+         1050-1200 END CARD mark "newton-blender" wipes in, "github.com/LUKE-hyungjin/newton-blender", credits line
                   "NeDO: Zhou, Zhou, Cao, Macklin, Chen. NeDO-Metal: eDeveloperOZ. Newton physics." Hold 2.5 s.
 BANNED:  dark void with floating small things; glow; gradients; three cards; title over dimmed screenshot; logo docked in a corner;
          "real-time" or "realtime" anywhere; any number not in bench/compare_blender_cloth/RESULTS.md or the capture logs;
