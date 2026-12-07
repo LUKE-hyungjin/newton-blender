@@ -182,7 +182,7 @@ def table(results):
 
 DESCRIPTIONS = {
     "A": "one 1 m sheet, 2,500 vertices, onto a UV sphere on a floor, 120 frames at 60 fps",
-    "B": "three 1 m sheets, 1,764 vertices each, 12 mm apart, onto Suzanne, who turns 75 degrees, 180 frames at 60 fps",
+    "B": "three 1 m sheets, 1,764 vertices each, 40 mm apart, onto Suzanne, who turns 75 degrees, 180 frames at 60 fps",
     "C": "scene A at 10,000 vertices, 120 frames at 60 fps",
 }
 

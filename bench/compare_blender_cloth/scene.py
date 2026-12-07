@@ -21,23 +21,24 @@ import addon_utils
 import bpy
 import numpy as np
 
-# Sheets are (vertices per side, rotation about Z in degrees). Layers stack 12 mm apart.
+# Sheets are (vertices per side, rotation about Z in degrees). Layers stack 40 mm apart. Blender's self
+# collision pushes apart layers closer than twice its distance (30 mm at the default 15 mm), even in free fall.
 SCENES = {
     "A": {"frames": 120, "collider": "sphere", "sheets": [(50, 0)], "sheet_z": 0.75},
     "B": {"frames": 180, "collider": "suzanne", "sheets": [(42, 0), (42, 25), (42, 50)], "sheet_z": 0.72},
     "C": {"frames": 120, "collider": "sphere", "sheets": [(100, 0)], "sheet_z": 0.75},
 }
-LAYER_GAP = 0.012
+LAYER_GAP = 0.040
 FPS = 60
 
 # Blender Cloth keeps every default except these. "layers": self collision only where a scene has several sheets.
-# At the default 15 mm self-collision distance, every scene here explodes once self collision is on, so the runs
-# with self collision everywhere use 5 mm, which is below the 12 mm layer gap and the 10 to 24 mm edges.
+# With self collision on at the default 15 mm distance, a first run at quality 10 exploded in every scene, so the runs
+# with self collision everywhere use 5 mm, which is below the 40 mm layer gap and the 10 to 24 mm edges.
 CONTENDERS = {
     "blender_q5": {"kind": "blender", "quality": 5, "collision_quality": 2, "self_collision": "layers"},
     "blender_q5_self5mm": {"kind": "blender", "quality": 5, "collision_quality": 2, "self_collision": "always", "self_distance_min": 0.005},
     "blender_q10": {"kind": "blender", "quality": 10, "collision_quality": 5, "self_collision": "always", "self_distance_min": 0.005},
-    "nedo_metal": {"kind": "addon", "solver": "nedo_metal", "device": "metal"},
+    "nedo_metal": {"kind": "addon", "solver": "nedo", "device": "metal"},
     "newton_vbd": {"kind": "addon", "solver": "newton_vbd", "device": "metal"},
 }
 COLORS = [(0.85, 0.25, 0.2, 1), (0.95, 0.75, 0.3, 1), (0.2, 0.45, 0.85, 1)]
