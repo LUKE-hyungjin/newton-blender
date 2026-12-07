@@ -504,7 +504,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
             return {"FINISHED"}
         self._timer = context.window_manager.event_timer_add(0.5, window=context.window)
         context.window_manager.modal_handler_add(self)
-        context.window_manager.progress_begin(0, _bake_progress["frames"])
+        context.workspace.status_text_set(f"Newton: starting {settings.solver}...")
         return {"RUNNING_MODAL"}
 
     def modal(self, context, event):
@@ -517,7 +517,10 @@ class NEWTON_OT_bake(bpy.types.Operator):
         settings = context.scene.newton
         if progress.get("status") == "running":
             _bake_progress.update(frame=progress["frame"], ms=progress["ms_per_frame"])
-            context.window_manager.progress_update(progress["frame"])
+            done = progress["frame"] / max(progress["frames"], 1)
+            context.workspace.status_text_set(
+                f"Newton: baking frame {progress['frame']}/{progress['frames']} ({done:.0%}), {progress['ms_per_frame']:.0f} ms/frame. Esc stops"
+            )
         if NEWTON_OT_bake._process.poll() is None:
             for area in context.screen.areas:
                 area.tag_redraw()
@@ -533,7 +536,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
     def finish(self, context, status):
         global _bake_progress
         _bake_progress = None
-        context.window_manager.progress_end()
+        context.workspace.status_text_set(None)
         context.window_manager.event_timer_remove(self._timer)
         context.scene.newton.status = status
         for area in context.screen.areas:
