@@ -324,22 +324,39 @@ def voxel_proxy(obj, context):
     proxy.parent = obj
     proxy.matrix_parent_inverse.identity()
     proxy.matrix_basis.identity()
-    local_size = max(max(v.co[i] for v in mesh.vertices) - min(v.co[i] for v in mesh.vertices) for i in range(3))
+    co = np.array([v.co[:] for v in mesh.vertices])
+    local_size = float(np.ptp(co, axis=0).max())
     voxel = max(local_size / STAND_IN_RESOLUTION, 1e-4)
     solidify = proxy.modifiers.new("Close", "SOLIDIFY")
     # Thicken behind the surface (against the normals) so the outer surface stays where the user put it.
     solidify.thickness, solidify.offset = voxel * 1.5, -1.0
+    if is_flat(co, local_size):
+        # A flat mesh (a floor, a wall) is already closed by Solidify's rim, with its top exactly where it was.
+        # Remeshing it would only lift the top by a fraction of a large voxel.
+        solidify.thickness = local_size / 60.0
+        solidify.use_rim = True
+    else:
+        add_remesh(proxy, voxel)
+    proxy.display_type, proxy.hide_render = "WIRE", True
+    proxy.newton_role = "COLLIDER"
+    # Hidden with the eye (not the monitor icon), so the depsgraph still evaluates its remesh for the solver.
+    proxy.hide_set(True)
+    return proxy
+
+
+def is_flat(co, size):
+    """True when all vertices lie in one plane, to a millionth of the object's size."""
+    centered = co - co.mean(axis=0)
+    return len(co) >= 3 and np.linalg.svd(centered, compute_uv=False)[-1] <= 1e-6 * size * np.sqrt(len(co))
+
+
+def add_remesh(proxy, voxel):
     remesh = proxy.modifiers.new("Remesh", "REMESH")
     remesh.mode, remesh.voxel_size = "VOXEL", voxel
     # Voxel remeshing shaves thin features (brows, ears) by up to a voxel, and cloth rests on the stand-in, so the
     # visible mesh would poke through it. Pushing the surface out by part of a voxel keeps the original inside.
     grow = proxy.modifiers.new("Enclose", "DISPLACE")
     grow.mid_level, grow.strength = 0.0, voxel * STAND_IN_GROW
-    proxy.display_type, proxy.hide_render = "WIRE", True
-    proxy.newton_role = "COLLIDER"
-    # Hidden with the eye (not the monitor icon), so the depsgraph still evaluates its remesh for the solver.
-    proxy.hide_set(True)
-    return proxy
 
 
 DEFORMING = {"ARMATURE", "CLOTH", "SOFT_BODY", "SHRINKWRAP", "SURFACE_DEFORM", "MESH_DEFORM", "LATTICE", "HOOK", "NODES", "WAVE", "DISPLACE", "SMOOTH", "CORRECTIVE_SMOOTH"}
