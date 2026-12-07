@@ -32,19 +32,5 @@ Write-Host "==> Checking (compiles Triton and Warp kernels the first time)"
 if ($LASTEXITCODE -ne 0) { Write-Host "The native check failed. Use scripts\setup_windows.ps1 (WSL2) instead."; exit 1 }
 
 Write-Host "==> Blender add-on (native mode: Run workers in WSL off)"
-$Addon = Join-Path $Root "addon\newton_blender"
-Get-ChildItem -Directory (Join-Path $env:APPDATA "Blender Foundation\Blender") -ErrorAction SilentlyContinue |
-    Where-Object { [version]$_.Name -ge [version]"4.2" } | ForEach-Object {
-        $Ext = Join-Path $_.FullName "extensions\user_default"
-        New-Item -ItemType Directory -Force -Path $Ext | Out-Null
-        $Link = Join-Path $Ext "newton_blender"
-        if (Test-Path $Link) { (Get-Item $Link).Delete() }
-        New-Item -ItemType Junction -Path $Link -Target $Addon | Out-Null
-        Write-Host "  linked into Blender $($_.Name)"
-    }
-$Enable = "import addon_utils, bpy; addon_utils.disable('newton_blender', default_set=True); addon_utils.enable('bl_ext.user_default.newton_blender', default_set=True, persistent=True); bpy.context.preferences.addons['bl_ext.user_default.newton_blender'].preferences.use_wsl = False; bpy.ops.wm.save_userpref()"
-Get-ChildItem "$env:ProgramFiles\Blender Foundation\*\blender.exe" -ErrorAction SilentlyContinue | ForEach-Object {
-    & $_.FullName -b --python-expr $Enable *> $null
-    Write-Host "  enabled in $($_.FullName)"
-}
-Write-Host "Done. In Blender: sidebar (N) > Newton. Solver 'NeDO (NVIDIA GPU)', Device 'CUDA'."
+& (Join-Path $PSScriptRoot "install_addon.ps1") -Workers native
+Write-Host "Done. In Blender: sidebar (N) > Newton. Solver 'NeDO', Device 'CUDA'."

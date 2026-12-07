@@ -22,7 +22,7 @@ git -C .envs/nedo-metal fetch --quiet origin
 git -C .envs/nedo-metal checkout --quiet "$NEDO_METAL_COMMIT"
 (cd .envs/nedo-metal && uv sync --quiet --locked --python 3.12 --extra garments)
 
-echo "==> Newton 1.8.0 with warp-metal for VBD and XPBD"
+echo "==> Newton 1.8.0 with warp-metal, for Newton VBD"
 [ -x .envs/newton/bin/python ] || uv venv --quiet --python 3.12 .envs/newton
 uv pip install --quiet --python .envs/newton/bin/python "newton==1.8.0" "warp-lang==1.17.0" "$WARP_METAL_WHEEL"
 SITE=$(.envs/newton/bin/python -c "import newton, pathlib; print(pathlib.Path(newton.__file__).parents[1])")
@@ -35,17 +35,19 @@ echo "==> Checking the environments"
 .envs/newton/bin/python -c "import warp as wp, newton; wp.init(); print('  Newton', newton.__version__, 'ok, devices:', [str(d) for d in wp.get_devices()])"
 
 echo "==> Blender add-on"
-for dir in "$HOME/Library/Application Support/Blender"/*/; do
-	version=$(basename "$dir")
-	case "$version" in [0-3].* | 4.[01]) continue ;; esac
-	mkdir -p "$dir/extensions/user_default"
-	ln -sfn "$ROOT/addon/newton_blender" "$dir/extensions/user_default/newton_blender"
-	echo "  linked into Blender $version"
-done
+found=
 for app in ${BLENDER:-/Applications/Blender*.app/Contents/MacOS/Blender}; do
 	[ -x "$app" ] || continue
-	"$app" -b --python-expr "import addon_utils, bpy; addon_utils.disable('newton_blender', default_set=True); addon_utils.enable('bl_ext.user_default.newton_blender', default_set=True, persistent=True); bpy.ops.wm.save_userpref()" >/dev/null 2>&1 \
-		&& echo "  enabled in $app" \
-		|| echo "  could not enable in $app; use Edit > Preferences > Add-ons > Newton Blender"
+	found=1
+	log=$(mktemp)
+	if "$app" -b --python-exit-code 1 --python scripts/install_addon.py -- link "$ROOT/addon/newton_blender" >"$log" 2>&1 \
+		&& "$app" -b --python-exit-code 1 --python scripts/install_addon.py -- enable >>"$log" 2>&1; then
+		grep '^newton-blender:' "$log" | sed 's/^newton-blender:/ /'
+	else
+		echo "  could not install into $app:"
+		tail -5 "$log" | sed 's/^/    /'
+	fi
+	rm -f "$log"
 done
+[ -n "$found" ] || echo "  No Blender found in /Applications. Install Blender 4.2 or later and run this again, or set BLENDER=/path/to/Blender."
 echo "Done. In Blender, open the sidebar (N) > Newton tab, or Properties > Physics / Scene."
