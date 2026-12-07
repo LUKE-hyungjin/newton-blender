@@ -43,7 +43,6 @@ DEFAULT_PYTHONS = {
     "newton_vbd": ".envs/newton/bin/python",
     "newton_xpbd": ".envs/newton/bin/python",
 }
-NEDO_STEP_RATE = 300
 
 
 def prefs():
@@ -178,8 +177,8 @@ def preflight(context):
     if not cloths:
         errors.append("No cloth in the scene. Press Add Cloth, or set a mesh's Role to Cloth")
     nedo = settings.solver.startswith("nedo")
-    if nedo and NEDO_STEP_RATE % scene.render.fps:
-        errors.append(f"NeDO steps at {NEDO_STEP_RATE} Hz, so the frame rate must divide it (60, 50, 30, 25). It is {scene.render.fps}")
+    if scene.render.fps_base != 1.0:
+        errors.append("Fractional frame rates (such as 29.97) aren't supported yet. Use a whole number in Output > Format")
     if settings.solver == "nedo_metal" and not colliders:
         errors.append("NeDO (Apple GPU) needs at least one collider, such as a floor. Select a mesh and press Make Collider")
     depsgraph = context.evaluated_depsgraph_get()

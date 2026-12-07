@@ -19,6 +19,12 @@ from backends.nedo_official import to_blender, to_nedo
 HALF_PRECISION_LAYERS = ("input_encoder", "blocks", "output_norm", "direction_head")
 
 
+def steps_in_frame(frame: int, fps: int, step_rate: int) -> int:
+    """NeDO steps at a fixed rate. Frame rates that don't divide it, such as 24 fps into 300 Hz, alternate between
+    the neighbouring step counts (12 and 13), so simulated time stays exact over the shot."""
+    return (frame + 1) * step_rate // fps - frame * step_rate // fps
+
+
 def collider_frame(colliders, frame: int) -> np.ndarray:
     return np.concatenate([c.verts[frame] for c in colliders])
 
@@ -47,9 +53,7 @@ class Stepper:
 
         self.mx, self.wp, self.array, self.initial_history, self.dt = mx, wp, array, initial_history, DT
         self.iterations = s.iterations
-        self.steps_per_frame = round(1.0 / (s.fps * DT))
-        if abs(self.steps_per_frame * s.fps * DT - 1.0) > 1e-6:
-            raise ValueError(f"fps {s.fps} is not a divisor of the NeDO step rate {1.0 / DT:g} Hz")
+        self.fps, self.step_rate = s.fps, round(1.0 / DT)
 
         self.offsets = np.cumsum([0] + [len(c.verts) for c in job.cloths])
         self.rest = np.concatenate([to_nedo(c.verts) for c in job.cloths]).astype(np.float32)
@@ -86,6 +90,7 @@ class Stepper:
         self.reset()
 
     def reset(self) -> None:
+        self.frame = 0
         self.x, self.v = self.rest.copy(), np.zeros_like(self.rest)
         self.history = self.initial_history(self.mx.array(self.x))
 
@@ -93,7 +98,8 @@ class Stepper:
         """Advance one frame. Bodies are all collider vertices concatenated, in Blender space. Returns per-cloth
         Blender-space positions."""
         body_start, body_end = to_nedo(body_start).astype(np.float32), to_nedo(body_end).astype(np.float32)
-        k = self.steps_per_frame
+        k = steps_in_frame(self.frame, self.fps, self.step_rate)
+        self.frame += 1
         for i in range(1, k + 1):
             a = body_start + (body_end - body_start) * np.float32((i - 1) / k)
             b = body_start + (body_end - body_start) * np.float32(i / k)

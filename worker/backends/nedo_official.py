@@ -13,6 +13,11 @@ from dataclasses import replace
 import numpy as np
 
 
+def steps_in_frame(frame: int, fps: int, step_rate: int) -> int:
+    """Same as backends.nedo_metal.steps_in_frame; repeated so this backend needs no MLX import."""
+    return (frame + 1) * step_rate // fps - frame * step_rate // fps
+
+
 def to_nedo(p: np.ndarray) -> np.ndarray:
     """Blender Z-up (x, y, z) -> NeDO Y-up (x, z, -y). A proper rotation, so triangle winding is kept."""
     return np.stack((p[..., 0], p[..., 2], -p[..., 1]), axis=-1)
@@ -46,9 +51,7 @@ def run(job, progress) -> list[np.ndarray]:
         physics=physics,
         solver=replace(config.solver, iterations=s.iterations, cuda_graph=True, dat=self_contact, reuse_contacts=self_contact),
     )
-    steps_per_frame = round(1.0 / (s.fps * config.physics.dt))
-    if abs(steps_per_frame * s.fps * config.physics.dt - 1.0) > 1e-6:
-        raise ValueError(f"fps {s.fps} is not a divisor of the NeDO step rate {1.0 / config.physics.dt:g} Hz")
+    step_rate = round(1.0 / config.physics.dt)
 
     offsets = np.cumsum([0] + [len(c.verts) for c in job.cloths])
     rest = np.concatenate([to_nedo(c.verts) for c in job.cloths])
@@ -82,6 +85,7 @@ def run(job, progress) -> list[np.ndarray]:
     with torch.no_grad():
         for frame in range(1, s.frames + 1):
             controls = []
+            steps_per_frame = steps_in_frame(frame - 1, s.fps, step_rate)
             for k in range(1, steps_per_frame + 1):
                 current = torch.lerp(body_t[frame - 1], body_t[frame], k / steps_per_frame)
                 controls.append(Control(previous, current, pin_targets, None))
