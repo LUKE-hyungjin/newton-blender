@@ -64,23 +64,24 @@ NeDO always steps at the 300 Hz it was trained at. Frame rates that don't divide
 
 ## Against Blender's built-in Cloth
 
-Same scenes, one Mac (M3 Pro). Bake time is the whole bake, and intersections come from a libigl audit of every 10th frame. Full method, every contender, and how to rerun: [bench/compare_blender_cloth/RESULTS.md](bench/compare_blender_cloth/RESULTS.md).
+Same scenes, one Mac (M3 Pro). Bake time is the whole bake, and intersections come from a libigl audit of every 10th frame. Full method, every contender, the settings and how to rerun: [bench/compare_blender_cloth/RESULTS.md](bench/compare_blender_cloth/RESULTS.md).
 
 | Scene | Blender Cloth, best setting | NeDO (Metal) |
 |---|---|---|
-| One sheet, 2,500 vertices, over a sphere | **6 s**, no intersections | 12 s, no intersections |
-| Three layers over Suzanne turning her head | 61 s (quality 10), no intersections, rests 14 mm off Suzanne | **27 s**, layers never pass through each other, but cloth cuts into Suzanne (620 triangle pairs) |
-| One sheet, 10,000 vertices | 45 s, rippled; quality 10 takes 142 s and slides off | **21 s**, no intersections |
+| One sheet, 2,500 vertices, over a sphere | **6 s**, no intersections | 11 s, no intersections |
+| Three layers (40 mm apart) over Suzanne turning her head | 61 s at quality 10, no intersections, but two layers slide off onto the floor | **28 s**, all three layers stay on, no layer passes through another; cloth touches into Suzanne in places (up to 51 triangle pairs) |
+| One sheet, 10,000 vertices | 46 to 48 s, rippled | **21 s**, no intersections |
 
-Where the add-on helps is dense cloth and stacked layers. On a simple drape Blender is faster. Blender's default Self Collision (15 mm) blew the cloth away in every scene, and 5 mm fixed it.
+On a simple drape Blender is faster. NeDO helps with dense cloth and stacked layers. With Blender's default Self Collision (15 mm), which stacked cloth needs, the three-layer scene falls apart: the default distance acts over 30 mm, more than these sheets' 24 mm edges.
 
 ## Speed
 
 | Machine | Scene | Time per frame |
 |---|---|---|
-| M3 Pro (Metal) | three layers, 5,300 vertices, NeDO | about 80 ms (10 iterations) |
-| RTX A4000 (CUDA, Windows) | same job, official NeDO | 32 ms (10 iterations), 39 ms (20 iterations) |
-| M3 Pro (Metal) | one sheet, 2,400 vertices, Live | about 90 ms with NeDO, 135 ms with Newton VBD |
+| M3 Pro (Metal) | three layers, 5,300 vertices, NeDO bake | about 80 ms (10 iterations) |
+| RTX A4000 (CUDA, Windows) | same job, official NeDO bake | 32 ms (10 iterations), 39 ms (20 iterations) |
+| M3 Pro (Metal) | one sheet over Suzanne, NeDO Live in the Blender UI | 125 ms |
+| RTX A4000 (CUDA, Windows) | same, NeDO Live in the Blender UI | 24 ms |
 
 Live is interactive, not real time: on the Mac a frame of motion takes about 5x longer to compute than to play.
 
@@ -88,6 +89,7 @@ Live is interactive, not real time: on the Mac a frame of motion takes about 5x 
 
 - NeDO was trained on garments. It converges poorly on very small cloth (below about 0.3 m) and needs more iterations on very fine meshes.
 - NeDO needs closed colliders. Make Collider adds a closed stand-in for open, non-deforming meshes. Open meshes that deform (rigged characters) must be closed by hand.
+- NeDO keeps cloth vertices off colliders, but not the edges between them, so sharp collider features (a cube's edges, Suzanne's brows) can show through coarse cloth. Finer cloth or a slight Bevel on the collider helps.
 - NeDO on a Mac depends on NeDO-Metal, and Newton on Metal depends on warp-metal. Both are community projects.
 - The official NeDO release is the authors' "simplified implementation". Fractional frame rates such as 29.97 are not supported yet.
 

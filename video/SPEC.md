@@ -10,8 +10,8 @@ OBJECTS: Suzanne in clay, three sheets (red #d9483b, yellow #f2b544, blue #3a7bd
          readable at 1.6-2x punch-in (panel text >= 26 px after the push).
 MOTION:  Arrivals expo.out 0.5 s; camera punch-ins power2.inOut 0.5 s; exits power3.in 0.25 s. Titles land and hold dead still.
          Split opens in 0.5 s power2.inOut; collapse to one in 0.6 s power2.inOut.
-SHOTS:   0-90     HOOK  b_blender_default full frame plays. Label at 0.3 s top-left "Blender Cloth, default settings". Whoosh at 0.
-         90-225   SPLIT the frame splits: left holds the explosion still, right plays b_nedo. Labels "Default Cloth" / "NeDO". At 6.3 s
+SHOTS:   0-90     HOOK  b_blender_default full frame plays (40 mm layer gap, Self Collision on at defaults). Label "Blender Cloth, default settings, Self Collision on". Whoosh at 0.
+         90-225   SPLIT Blender quality 10 (left) and NeDO (right) play side by side. Labels "Blender, quality 10: two layers slide off" / "NeDO: all three layers stay". At 6.3 s
                   the right side takes the frame (collapse). Whoosh at split and collapse.
          225-285  REVEAL title card "NeDO cloth, inside Blender", NeDO in blue, per-word blur in. Dip cut in.
          285-645  PROOF ui_mac in four verbs, each a punch-in on the real panel: "Mark a mesh as Cloth" (Physics tab, Type: Cloth),
@@ -20,7 +20,7 @@ SHOTS:   0-90     HOOK  b_blender_default full frame plays. Label at 0.3 s top-l
          645-795  PLATFORMS split: Mac live (left) and Windows live (right). Labels "Mac, Apple M3 Pro, Metal: 122 ms/frame (shown 3.7x)"
                   and "Windows, RTX A4000, CUDA: 28 ms/frame (about real time)".
          795-915  PAYOFF hero_nedo full frame, normal speed. Label "Rendered in Blender (EEVEE)". Riser into impact at 26.5 s.
-         915-1005 NUMBER "27 s" (blue) vs "61 s" landing with a pop. Line: "Three layers over Suzanne, Apple M3 Pro.
+         915-1005 NUMBER "28 s" (blue) vs "61 s" landing with a pop. Line: "Three layers over Suzanne, Apple M3 Pro.
                   NeDO vs Blender Cloth at quality 10, the only Blender setting that held."
          1005-1125 END CARD mark "newton-blender" wipes in, "github.com/LUKE-hyungjin/newton-blender", credits line
                   "NeDO: Zhou, Zhou, Cao, Macklin, Chen. NeDO-Metal: eDeveloperOZ. Newton physics." Hold 2.5 s.
