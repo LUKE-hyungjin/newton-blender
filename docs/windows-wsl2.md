@@ -42,7 +42,7 @@ Blender runs on Windows as usual, and the solvers run inside WSL2 (Linux on Wind
 
 In Blender, open the sidebar (N) and the Newton tab. Pick **NeDO (NVIDIA GPU)** and **CUDA**, then press **Live** or **Bake**. Newton VBD and XPBD run with CUDA in the same environment.
 
-The add-on preference **Run workers in WSL** is on by default on Windows. Its paths refer to locations inside WSL. Leave them empty to use what `setup_wsl.sh` made.
+With **Run workers in WSL** on, which this setup does, the add-on's path preferences refer to locations inside WSL. Leave them empty to use what `setup_wsl.sh` made.
 
 ### Running the worker by hand
 
