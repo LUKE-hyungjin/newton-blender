@@ -104,8 +104,9 @@ def import_job_module(repo_root):
     return job
 
 
-def export_job(context):
-    """Write the scene as a job directory. Returns (job_module, job_dir, cloth_names), or raises ValueError."""
+def export_job(context, live=False):
+    """Write the scene as a job directory. Returns (job_module, job_dir, cloth_names), or raises ValueError.
+    A live job holds only the first frame of each collider; the live worker receives the rest frame by frame."""
     scene, settings, p = context.scene, context.scene.newton, prefs()
     if not p.repo_root:
         raise ValueError("Set the newton-blender checkout in the add-on preferences")
@@ -117,14 +118,14 @@ def export_job(context):
     if not cloths:
         raise ValueError("Mark at least one mesh as Cloth in the Newton panel")
 
-    frame_start, frame_end = scene.frame_start, scene.frame_end
+    frame_start, frame_end = scene.frame_start, scene.frame_start + 1 if live else scene.frame_end
     depsgraph = context.evaluated_depsgraph_get()
     scene.frame_set(frame_start)
     job_cloths = [job_mod.Cloth(world_verts(o, depsgraph, False), triangles(o, depsgraph, False), pinned_indices(o)) for o in cloths]
     collider_tris = [triangles(o, depsgraph, True) for o in colliders]
     collider_frames = [[] for _ in colliders]
     for f in range(frame_start, frame_end + 1):
-        scene.frame_set(f)
+        scene.frame_set(frame_start if live else f)
         depsgraph = context.evaluated_depsgraph_get()
         for out, o in zip(collider_frames, colliders):
             out.append(world_verts(o, depsgraph, True))
@@ -141,7 +142,7 @@ def export_job(context):
         self_contact=settings.self_contact,
     )
     cache = pathlib.Path(bpy.path.abspath(settings.cache_dir)) if bpy.data.filepath else pathlib.Path(tempfile.gettempdir()) / "newton_cache"
-    job_dir = cache / f"job_{time.strftime('%Y%m%d_%H%M%S')}"
+    job_dir = cache / f"{'live' if live else 'job'}_{time.strftime('%Y%m%d_%H%M%S')}"
     job_mod.save_job(job_dir, job_mod.Job(job_settings, job_cloths, job_colliders))
     names = [o.name for o in cloths]
     (job_dir / "blender.json").write_text(json.dumps({"cloths": names}))
@@ -276,6 +277,170 @@ class NEWTON_OT_bake(bpy.types.Operator):
         return {"FINISHED"}
 
 
+
+LIVE_SOLVERS = ("nedo_metal",)
+
+
+class LiveSession:
+    """A running live worker. Each forward frame step sends the colliders and puts the returned cloth on the meshes."""
+
+    def __init__(self, context, job_mod, job_dir, cloth_names):
+        scene, p = context.scene, prefs()
+        self.scene = scene
+        self.cloths = [scene.objects[n] for n in cloth_names]
+        self.colliders = [o for o in scene.objects if o.type == "MESH" and o.newton_role == "COLLIDER"]
+        self.sizes = [len(o.data.vertices) for o in self.cloths]
+        self.rest = []
+        for o in self.cloths:
+            co = np.empty(len(o.data.vertices) * 3, np.float32)
+            o.data.vertices.foreach_get("co", co)
+            self.rest.append(co)
+            cache = o.modifiers.get("NewtonCache")
+            if cache:
+                cache.show_viewport = False
+        self.job_dir = job_dir
+        self.frames = {}
+        self.last_frame = None
+        self.ms = 0.0
+        self.error = ""
+        self.sync_mode = scene.sync_mode
+        scene.sync_mode = "NONE"
+        python = bpy.path.abspath(getattr(p, f"python_{context.scene.newton.solver}"))
+        live_py = pathlib.Path(bpy.path.abspath(p.repo_root)) / "worker" / "live.py"
+        self.log = open(job_dir / "live.log", "w")
+        self.process = subprocess.Popen([python, str(live_py), str(job_dir)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log)
+        self.apply(self.receive(), scene.frame_current)
+
+    def receive(self):
+        kind = self.process.stdout.read(1)
+        if kind == b"E":
+            (n,) = struct.unpack("<I", self.process.stdout.read(4))
+            raise RuntimeError(self.process.stdout.read(n).decode())
+        if kind != b"O":
+            raise RuntimeError("the live worker stopped; see live.log in " + str(self.job_dir))
+        n = sum(self.sizes)
+        return np.frombuffer(self.process.stdout.read(n * 12), "<f4").reshape(n, 3)
+
+    def send(self, command, depsgraph):
+        bodies = np.concatenate([world_verts(o, depsgraph, True) for o in self.colliders]).astype("<f4")
+        self.process.stdin.write(command + bodies.tobytes())
+        self.process.stdin.flush()
+        return self.receive()
+
+    def apply(self, world, frame):
+        start = 0
+        for o, n in zip(self.cloths, self.sizes):
+            inv = np.array(o.matrix_world.inverted(), np.float32)
+            local = world[start : start + n] @ inv[:3, :3].T + inv[:3, 3]
+            o.data.vertices.foreach_set("co", local.astype(np.float32).ravel())
+            o.data.update()
+            start += n
+        self.frames[frame] = world.copy()
+        self.last_frame = frame
+
+    def on_frame(self, scene, depsgraph):
+        frame = scene.frame_current
+        if frame == self.last_frame or self.error:
+            return
+        try:
+            started = time.perf_counter()
+            if frame == scene.frame_start or self.last_frame is None or frame < self.last_frame:
+                self.frames.clear()
+                world = self.send(b"R", depsgraph)
+            else:
+                world = self.send(b"S", depsgraph)
+            self.ms = (time.perf_counter() - started) * 1e3
+            self.apply(world, frame)
+        except Exception as error:
+            self.error = str(error).strip().splitlines()[-1] if str(error).strip() else type(error).__name__
+            print(error)
+
+    def recorded(self):
+        """Frames recorded contiguously from the scene start, or None."""
+        start = self.scene.frame_start
+        n = 0
+        while start + n in self.frames:
+            n += 1
+        return np.stack([self.frames[start + i] for i in range(n)]) if n > 1 else None
+
+    def stop(self, context, keep):
+        try:
+            self.process.stdin.write(b"Q")
+            self.process.stdin.flush()
+            self.process.wait(timeout=5)
+        except Exception:
+            self.process.kill()
+        self.log.close()
+        self.scene.sync_mode = self.sync_mode
+        take = self.recorded() if keep else None
+        for o, co in zip(self.cloths, self.rest):
+            o.data.vertices.foreach_set("co", co)
+            o.data.update()
+            cache = o.modifiers.get("NewtonCache")
+            if cache:
+                cache.show_viewport = True
+        if take is None:
+            return 0
+        job_mod = import_job_module(prefs().repo_root)
+        start = 0
+        for i, n in enumerate(self.sizes):
+            job_mod.save_result(self.job_dir, i, take[:, start : start + n])
+            start += n
+        attach_results(context, job_mod, self.job_dir, [o.name for o in self.cloths])
+        return len(take)
+
+
+_live = None
+
+
+@bpy.app.handlers.persistent
+def _live_frame_handler(scene, depsgraph):
+    if _live is not None and scene == _live.scene:
+        _live.on_frame(scene, depsgraph)
+
+
+class NEWTON_OT_live(bpy.types.Operator):
+    bl_idname = "newton.live"
+    bl_label = "Live"
+    bl_description = "Simulate while the timeline plays. Move colliders during playback and the cloth reacts. Stop keeps the take as a cache"
+
+    stop: bpy.props.BoolProperty(default=False, options={"SKIP_SAVE"})
+    keep: bpy.props.BoolProperty(default=True, options={"SKIP_SAVE"})
+
+    def execute(self, context):
+        global _live
+        settings = context.scene.newton
+        if self.stop:
+            if _live is None:
+                return {"CANCELLED"}
+            if context.screen.is_animation_playing:
+                bpy.ops.screen.animation_cancel(restore_frame=False)
+            frames = _live.stop(context, self.keep)
+            _live = None
+            if _live_frame_handler in bpy.app.handlers.frame_change_post:
+                bpy.app.handlers.frame_change_post.remove(_live_frame_handler)
+            settings.status = f"Live stopped, kept {frames} frames as a cache" if frames else "Live stopped"
+            return {"FINISHED"}
+        if _live is not None:
+            self.report({"WARNING"}, "Live is already running")
+            return {"CANCELLED"}
+        if settings.solver not in LIVE_SOLVERS:
+            self.report({"ERROR"}, f"Live mode supports {', '.join(LIVE_SOLVERS)} for now")
+            return {"CANCELLED"}
+        try:
+            context.scene.frame_set(context.scene.frame_start)
+            job_mod, job_dir, cloth_names = export_job(context, live=True)
+            settings.status = "Starting the live worker..."
+            _live = LiveSession(context, job_mod, job_dir, cloth_names)
+        except Exception as error:
+            _live = None
+            self.report({"ERROR"}, str(error).strip().splitlines()[-1] if str(error).strip() else type(error).__name__)
+            return {"CANCELLED"}
+        bpy.app.handlers.frame_change_post.append(_live_frame_handler)
+        settings.status = "Live: press Play, move colliders while it plays"
+        return {"FINISHED"}
+
+
 class NEWTON_PT_panel(bpy.types.Panel):
     bl_label = "Newton"
     bl_space_type = "VIEW_3D"
@@ -301,6 +466,14 @@ class NEWTON_PT_panel(bpy.types.Panel):
             if obj.newton_role == "CLOTH":
                 box.label(text="Pins: vertex group named 'Pin'")
         layout.operator(NEWTON_OT_bake.bl_idname, icon="PHYSICS")
+        if _live is None:
+            layout.operator(NEWTON_OT_live.bl_idname, text="Live", icon="PLAY")
+        else:
+            row = layout.row(align=True)
+            row.operator(NEWTON_OT_live.bl_idname, text="Stop Live (keep take)", icon="SNAP_FACE").stop = True
+            op = row.operator(NEWTON_OT_live.bl_idname, text="Discard", icon="X")
+            op.stop, op.keep = True, False
+            layout.label(text=f"{_live.ms:.0f} ms/frame" + (f"  Error: {_live.error}" if _live.error else ""))
         row = layout.row()
         row.operator(NEWTON_OT_export_job.bl_idname, icon="EXPORT")
         row.operator(NEWTON_OT_import_result.bl_idname, icon="IMPORT")
@@ -308,7 +481,7 @@ class NEWTON_PT_panel(bpy.types.Panel):
             layout.label(text=settings.status)
 
 
-CLASSES = (NewtonBlenderPreferences, NewtonSceneSettings, NEWTON_OT_export_job, NEWTON_OT_import_result, NEWTON_OT_bake, NEWTON_PT_panel)
+CLASSES = (NewtonBlenderPreferences, NewtonSceneSettings, NEWTON_OT_export_job, NEWTON_OT_import_result, NEWTON_OT_bake, NEWTON_OT_live, NEWTON_PT_panel)
 
 
 def register():
@@ -319,6 +492,12 @@ def register():
 
 
 def unregister():
+    global _live
+    if _live is not None:
+        _live.stop(bpy.context, False)
+        _live = None
+    if _live_frame_handler in bpy.app.handlers.frame_change_post:
+        bpy.app.handlers.frame_change_post.remove(_live_frame_handler)
     del bpy.types.Object.newton_role
     del bpy.types.Scene.newton
     for cls in reversed(CLASSES):

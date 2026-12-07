@@ -19,52 +19,61 @@ from backends.nedo_official import to_blender, to_nedo
 HALF_PRECISION_LAYERS = ("input_encoder", "blocks", "output_norm", "direction_head")
 
 
-def run(job, progress) -> list[np.ndarray]:
-    s = job.settings
-    if s.device != "metal":
-        raise ValueError(f"nedo_metal runs on the Apple GPU only; set the device to metal, not {s.device}")
-    if tuple(s.gravity) != (0.0, 0.0, -9.81):
-        raise ValueError(f"NeDO-Metal's kernels hard-code gravity (0, 0, -9.81), got {tuple(s.gravity)}")
-    if not job.colliders:
-        raise ValueError("nedo_metal needs at least one collider")
+def collider_frame(colliders, frame: int) -> np.ndarray:
+    return np.concatenate([c.verts[frame] for c in colliders])
 
-    import mlx.core as mx
-    import warp as wp
 
-    from nedo_metal.network import graph_neighbors, initial_history, load_optimizer
-    from nedo_metal.two_layers.collision import CPU_WORKERS, array
-    from nedo_metal.two_layers.garment_network import GarmentOptimizer
-    from nedo_metal.two_layers.metal_solver import MetalSolver
-    from nedo_metal.two_layers.scene import DT, Sequence
+class Stepper:
+    """Advances the cloth one Blender frame at a time, given the colliders at the start and end of the frame.
+    Used by both the batch bake and the live worker."""
 
-    steps_per_frame = round(1.0 / (s.fps * DT))
-    if abs(steps_per_frame * s.fps * DT - 1.0) > 1e-6:
-        raise ValueError(f"fps {s.fps} is not a divisor of the NeDO step rate {1.0 / DT:g} Hz")
+    def __init__(self, job):
+        s = job.settings
+        if s.device != "metal":
+            raise ValueError(f"nedo_metal runs on the Apple GPU only; set the device to metal, not {s.device}")
+        if tuple(s.gravity) != (0.0, 0.0, -9.81):
+            raise ValueError(f"NeDO-Metal's kernels hard-code gravity (0, 0, -9.81), got {tuple(s.gravity)}")
+        if not job.colliders:
+            raise ValueError("nedo_metal needs at least one collider")
 
-    offsets = np.cumsum([0] + [len(c.verts) for c in job.cloths])
-    rest = np.concatenate([to_nedo(c.verts) for c in job.cloths]).astype(np.float32)
-    faces = np.concatenate([c.tris + o for c, o in zip(job.cloths, offsets)]).astype(np.int32)
-    components = np.repeat(np.arange(len(job.cloths), dtype=np.int32), np.diff(offsets))
-    pinned = np.zeros(len(rest), dtype=bool)
-    for c, o in zip(job.cloths, offsets):
-        pinned[c.pinned + o] = True
+        import mlx.core as mx
+        import warp as wp
 
-    body_offsets = np.cumsum([0] + [c.verts.shape[1] for c in job.colliders])
-    bodies = np.concatenate([to_nedo(c.verts) for c in job.colliders], axis=1).astype(np.float32)
-    body_faces = np.concatenate([c.tris + o for c, o in zip(job.colliders, body_offsets)]).astype(np.int32)
-    times = np.arange(s.frames + 1) / s.fps
-    scene = Sequence(rest, rest.copy(), np.zeros_like(rest), faces, components, bodies, times, body_faces)
+        from nedo_metal.network import graph_neighbors, initial_history, load_optimizer
+        from nedo_metal.two_layers.collision import CPU_WORKERS, array
+        from nedo_metal.two_layers.garment_network import GarmentOptimizer
+        from nedo_metal.two_layers.metal_solver import MetalSolver
+        from nedo_metal.two_layers.scene import DT, Sequence
 
-    mx.set_default_device(mx.gpu)
-    with ThreadPoolExecutor(max_workers=CPU_WORKERS) as workers:
-        geo = MetalSolver(scene, workers)
+        self.mx, self.wp, self.array, self.initial_history, self.dt = mx, wp, array, initial_history, DT
+        self.iterations = s.iterations
+        self.steps_per_frame = round(1.0 / (s.fps * DT))
+        if abs(self.steps_per_frame * s.fps * DT - 1.0) > 1e-6:
+            raise ValueError(f"fps {s.fps} is not a divisor of the NeDO step rate {1.0 / DT:g} Hz")
+
+        self.offsets = np.cumsum([0] + [len(c.verts) for c in job.cloths])
+        self.rest = np.concatenate([to_nedo(c.verts) for c in job.cloths]).astype(np.float32)
+        faces = np.concatenate([c.tris + o for c, o in zip(job.cloths, self.offsets)]).astype(np.int32)
+        components = np.repeat(np.arange(len(job.cloths), dtype=np.int32), np.diff(self.offsets))
+        pinned = np.zeros(len(self.rest), dtype=bool)
+        for c, o in zip(job.cloths, self.offsets):
+            pinned[c.pinned + o] = True
+
+        body_offsets = np.cumsum([0] + [c.verts.shape[1] for c in job.colliders])
+        bodies = to_nedo(collider_frame(job.colliders, 0))[None].repeat(2, axis=0).astype(np.float32)
+        body_faces = np.concatenate([c.tris + o for c, o in zip(job.colliders, body_offsets)]).astype(np.int32)
+        scene = Sequence(self.rest, self.rest.copy(), np.zeros_like(self.rest), faces, components, bodies, np.array([0.0, 1.0]), body_faces)
+
+        mx.set_default_device(mx.gpu)
+        self.workers = ThreadPoolExecutor(max_workers=CPU_WORKERS)
+        self.geo = MetalSolver(scene, self.workers)
         network = load_optimizer(GarmentOptimizer)
         for name in HALF_PRECISION_LAYERS:
             layers = getattr(network, name)
             for layer in layers if isinstance(layers, list) else [layers]:
                 layer.set_dtype(mx.float16)
         mx.eval(network.parameters())
-        graph = graph_neighbors(geo.edge_ids, geo.n)
+        graph = graph_neighbors(self.geo.edge_ids, self.geo.n)
         pins = mx.array(pinned)
 
         # Pinned vertices start at rest with zero velocity, so a zero update keeps them at rest.
@@ -73,18 +82,44 @@ def run(job, progress) -> list[np.ndarray]:
             update, (raw, _, scale) = network(gradient, history, pins, graph)
             return mx.where(pins[:, None], 0, update), raw, scale
 
-        x, v = rest.copy(), np.zeros_like(rest)
-        history = initial_history(mx.array(x))
-        frames = [rest.copy()]
-        for frame in range(1, s.frames + 1):
-            for step in range((frame - 1) * steps_per_frame + 1, frame * steps_per_frame + 1):
-                previous = array(x, wp.vec3)
-                geo.prepare_body(previous, scene.body_at(step - 1), scene.body_at(step))
-                nxt, history = geo.advance(previous, x + DT * v, history, predict, s.iterations)
-                if not np.isfinite(nxt).all():
-                    raise FloatingPointError(f"nonfinite cloth state at frame {frame}, NeDO step {step}")
-                v, x = (nxt - x) / DT, nxt
-            frames.append(x.copy())
+        self.predict = predict
+        self.reset()
+
+    def reset(self) -> None:
+        self.x, self.v = self.rest.copy(), np.zeros_like(self.rest)
+        self.history = self.initial_history(self.mx.array(self.x))
+
+    def step(self, body_start: np.ndarray, body_end: np.ndarray) -> list[np.ndarray]:
+        """Advance one frame. Bodies are all collider vertices concatenated, in Blender space. Returns per-cloth
+        Blender-space positions."""
+        body_start, body_end = to_nedo(body_start).astype(np.float32), to_nedo(body_end).astype(np.float32)
+        k = self.steps_per_frame
+        for i in range(1, k + 1):
+            a = body_start + (body_end - body_start) * np.float32((i - 1) / k)
+            b = body_start + (body_end - body_start) * np.float32(i / k)
+            previous = self.array(self.x, self.wp.vec3)
+            self.geo.prepare_body(previous, a, b)
+            nxt, self.history = self.geo.advance(previous, self.x + self.dt * self.v, self.history, self.predict, self.iterations)
+            if not np.isfinite(nxt).all():
+                raise FloatingPointError("nonfinite cloth state")
+            self.v, self.x = (nxt - self.x) / self.dt, nxt
+        return self.cloths()
+
+    def cloths(self) -> list[np.ndarray]:
+        out = to_blender(self.x).astype(np.float32)
+        return [out[a:b] for a, b in zip(self.offsets[:-1], self.offsets[1:])]
+
+    def close(self) -> None:
+        self.workers.shutdown()
+
+
+def run(job, progress) -> list[np.ndarray]:
+    stepper = Stepper(job)
+    try:
+        frames = [stepper.cloths()]
+        for frame in range(1, job.settings.frames + 1):
+            frames.append(stepper.step(collider_frame(job.colliders, frame - 1), collider_frame(job.colliders, frame)))
             progress(frame)
-    positions = to_blender(np.stack(frames)).astype(np.float32)
-    return [positions[:, a:b] for a, b in zip(offsets[:-1], offsets[1:])]
+    finally:
+        stepper.close()
+    return [np.stack([f[i] for f in frames]) for i in range(len(job.cloths))]
