@@ -1,0 +1,49 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ground); overflow: hidden; }
+    .pane { position: absolute; top: 0; height: 1080px; overflow: hidden; }
+    #split-left { left: 0; width: 960px; }
+    #split-right { left: 960px; width: 960px; }
+    .pane-media { position: absolute; top: 0; left: -480px; width: 1920px; height: 1080px; }
+    .pane-media img, .pane-media video { width: 1920px; height: 1080px; object-fit: cover; display: block; }
+    #split-seam { position: absolute; left: 958px; top: 0; width: 4px; height: 1080px; background: var(--ground); }
+    .tag { position: absolute; bottom: 88px; font: 700 52px/1 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+    #split-tag-left { left: 96px; }
+    #split-tag-right { left: 1056px; }
+    #split-tag-right b { color: var(--accent); }
+    #split-sub { position: absolute; left: 1056px; bottom: 40px; font: 400 30px/1 var(--font-display); color: var(--ink-2); }
+  </style>
+  <div id="root" data-composition-id="split" data-width="1920" data-height="1080">
+    <div id="split-left" data-layout-allow-overflow class="pane">
+      <div id="split-left-media" data-layout-allow-overflow class="pane-media"><img id="split-explosion" class="clip" data-start="0" data-duration="3.9" data-track-index="0" src="assets/footage/b_blender_default.png" alt="Blender Cloth default result" /></div>
+    </div>
+    <div id="split-right" data-layout-allow-overflow class="pane">
+      <div id="split-right-media" data-layout-allow-overflow class="pane-media">
+        <video id="split-nedo" class="clip" src="assets/footage/b_nedo.mp4" data-start="0.3" data-duration="3" data-track-index="1" muted playsinline></video>
+      </div>
+      <img id="split-nedo-hold" class="clip" src="assets/footage/b_nedo.png" data-start="3.3" data-duration="1.2" data-track-index="1" style="position:absolute;top:0;left:-480px;width:1920px;height:1080px;object-fit:cover" alt="" />
+    </div>
+    <div id="split-seam" class="clip" data-start="0" data-duration="3.3" data-track-index="2"></div>
+    <div id="split-tag-left" class="tag clip" data-start="0.4" data-duration="2.9" data-track-index="3"><span id="split-tag-left-in">Default Cloth</span></div>
+    <div id="split-tag-right" class="tag clip" data-start="0.6" data-duration="3.9" data-track-index="3"><span id="split-tag-right-in">Same scene, <b>NeDO</b></span></div>
+    <div id="split-sub" class="clip" data-start="0.9" data-duration="3.6" data-track-index="4"><span id="split-sub-in">layers never pass through each other</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // The full-frame explosion from the hook narrows into the left pane; the NeDO pane opens from the right.
+    tl.fromTo("#split-left", { width: 1920 }, { width: 960, duration: 0.5, ease: "power2.inOut" }, 0);
+    tl.fromTo("#split-left-media", { x: 480 }, { x: 0, duration: 0.5, ease: "power2.inOut" }, 0);
+    tl.fromTo("#split-right", { x: 960 }, { x: 0, duration: 0.5, ease: "power2.inOut" }, 0);
+    tl.fromTo("#split-tag-left-in", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0.4);
+    tl.fromTo("#split-tag-right-in", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 0.6);
+    tl.fromTo("#split-sub-in", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 0.9);
+    // Split to one: the NeDO side takes the frame.
+    tl.to("#split-left", { width: 0, duration: 0.6, ease: "power2.inOut" }, 3.3);
+    tl.to("#split-right", { x: -960, width: 1920, duration: 0.6, ease: "power2.inOut" }, 3.3);
+    tl.to(["#split-right-media", "#split-nedo-hold"], { x: 480, duration: 0.6, ease: "power2.inOut" }, 3.3);
+    tl.to("#split-tag-left-in", { opacity: 0, duration: 0.15, ease: "power3.in" }, 3.1);
+    tl.to("#split-tag-right", { x: -960, duration: 0.6, ease: "power2.inOut" }, 3.3);
+    tl.to("#split-sub", { x: -960, duration: 0.6, ease: "power2.inOut" }, 3.3);
+    window.__timelines["split"] = tl;
+  </script>
+</template>

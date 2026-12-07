@@ -1,0 +1,19 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ground); display: flex; align-items: center; justify-content: center; }
+    #reveal-title { font: 700 112px/1.05 var(--font-display); letter-spacing: -0.02em; color: var(--ink); text-align: center; }
+    #reveal-title .w { display: inline-block; margin: 0 0.12em; }
+    #reveal-title .accent { color: var(--accent); }
+  </style>
+  <div id="root" data-composition-id="reveal" data-width="1920" data-height="1080">
+    <div id="reveal-title" class="clip" data-start="0" data-duration="2" data-track-index="0">
+      <span class="w accent">NeDO</span><span class="w">cloth,</span><br /><span class="w">inside</span><span class="w">Blender</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#reveal-title .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out", stagger: 0.067 }, 0.15);
+    tl.to("#reveal-title .w", { opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power3.in", stagger: 0.03 }, 1.75);
+    window.__timelines["reveal"] = tl;
+  </script>
+</template>

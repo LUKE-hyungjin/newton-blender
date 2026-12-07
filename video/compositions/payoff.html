@@ -1,0 +1,17 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ground); overflow: hidden; }
+    #payoff-video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    #payoff-label { position: absolute; right: 96px; bottom: 80px; font: 400 30px/1 var(--font-display); color: var(--ink-2); }
+  </style>
+  <div id="root" data-composition-id="payoff" data-width="1920" data-height="1080">
+    <video id="payoff-video" class="clip" src="assets/footage/hero_nedo.mp4" data-start="0" data-duration="4" data-track-index="0" muted playsinline></video>
+    <div id="payoff-label" class="clip" data-start="0.8" data-duration="3.2" data-track-index="1"><span id="payoff-label-in">NeDO bake, rendered in Blender</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#payoff-video", { scale: 1.06 }, { scale: 1, duration: 0.7, ease: "expo.out" }, 0);
+    tl.fromTo("#payoff-label-in", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.8);
+    window.__timelines["payoff"] = tl;
+  </script>
+</template>

@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--ground); overflow: hidden; }
+    .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1086px; transform-origin: 0 0; }
+    .cam video { width: 1920px; height: 1086px; display: block; }
+    .verb { position: absolute; left: 96px; bottom: 96px; padding: 22px 32px; background: var(--panel); border-left: 8px solid var(--accent);
+            font: 700 48px/1.1 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+    .verb small { display: block; font: 400 28px/1.3 var(--font-display); color: var(--ink-2); margin-top: 8px; letter-spacing: 0; }
+  </style>
+  <div id="root" data-composition-id="proof" data-width="1920" data-height="1080">
+    <div id="proof-cam1" data-layout-allow-overflow class="cam">
+      <video id="proof-v1" class="clip" src="assets/footage/ui_mac.mp4" data-start="0" data-duration="2.6" data-media-start="0.5" data-playback-rate="0.25" data-track-index="1" muted playsinline></video>
+    </div>
+    <div id="proof-cam2" data-layout-allow-overflow class="cam">
+      <video id="proof-v2" class="clip" src="assets/footage/ui_mac.mp4" data-start="2.6" data-duration="2.0" data-media-start="1.17" data-playback-rate="0.25" data-track-index="1" muted playsinline></video>
+    </div>
+    <div id="proof-cam3" data-layout-allow-overflow class="cam">
+      <video id="proof-v3" class="clip" src="assets/footage/ui_mac.mp4" data-start="4.6" data-duration="2.4" data-media-start="1.67" data-playback-rate="0.27" data-track-index="1" muted playsinline></video>
+    </div>
+    <div id="proof-cam4" data-layout-allow-overflow class="cam">
+      <video id="proof-v4" class="clip" src="assets/footage/ui_mac.mp4" data-start="7.0" data-duration="5.0" data-media-start="2.34" data-playback-rate="0.9" data-track-index="1" muted playsinline></video>
+    </div>
+    <div id="proof-verb1" class="verb clip" data-start="0.9" data-duration="1.7" data-track-index="2">Mark a mesh as Cloth<small>Properties, Physics, Newton: Type Cloth</small></div>
+    <div id="proof-verb2" class="verb clip" data-start="2.6" data-duration="2.0" data-track-index="2">Make Collider<small>a hidden closed stand-in follows Suzanne</small></div>
+    <div id="proof-verb3" class="verb clip" data-start="4.6" data-duration="2.4" data-track-index="2">Pick NeDO and Metal<small>Properties, Scene, Newton World</small></div>
+    <div id="proof-verb4" class="verb clip" data-start="7.0" data-duration="5.0" data-track-index="2">Live: press Play, move a collider<small>Apple M3 Pro, 122 ms per frame, shown 3.7× faster</small></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Punch-ins: scale s and offset so a panel's centre (cx, cy in capture pixels) sits mid-frame: x = 960 - s*cx, y = 540 - s*cy.
+    // The Properties editor sits at the capture's right edge, so punch-ins pin its right edge (x 1915) to the frame's
+    // right edge and keep the viewport visible on the left.
+    const physics = { scale: 2.2, x: 1920 - 2.2 * 1915, y: 540 - 2.2 * 490 };
+    const world = { scale: 2.2, x: 1920 - 2.2 * 1915, y: 1080 - 2.2 * 1086 };
+    tl.fromTo("#proof-cam1", { scale: 1, x: 0, y: 0 }, { ...physics, duration: 0.5, ease: "power2.inOut" }, 0.4);
+    tl.fromTo("#proof-cam2", physics, { ...physics, duration: 0.01 }, 2.6);
+    tl.fromTo("#proof-cam3", physics, { ...world, duration: 0.5, ease: "power2.inOut" }, 4.6);
+    tl.fromTo("#proof-cam4", { ...world }, { scale: 1.12, x: 960 - 1.12 * 800, y: 540 - 1.12 * 520, duration: 0.6, ease: "power2.inOut" }, 7.0);
+    for (const id of ["#proof-verb1", "#proof-verb2", "#proof-verb3", "#proof-verb4"]) {
+      const start = { "#proof-verb1": 0.9, "#proof-verb2": 2.6, "#proof-verb3": 4.6, "#proof-verb4": 7.0 }[id];
+      tl.fromTo(id, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, start);
+    }
+    window.__timelines["proof"] = tl;
+  </script>
+</template>
