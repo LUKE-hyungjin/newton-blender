@@ -18,15 +18,14 @@ import numpy as np
 
 SOLVER_ITEMS = [
     # Blender saves enums by number, so each item keeps a fixed number when the list changes.
-    ("nedo_metal", "NeDO (Apple GPU)", "NeDO through NeDO-Metal, an MLX + Metal port. Metal only", "", 1),
-    ("nedo_official", "NeDO (NVIDIA GPU)", "The official NeDO code. CUDA on Linux or WSL2 only", "", 0),
+    # NeDO keeps number 1. Number 0 was "NeDO (NVIDIA GPU)" before both NeDO entries became one solver.
+    ("nedo", "NeDO", "Neural Deformable Optimizer. Metal runs NeDO-Metal on the Apple GPU; CUDA runs the official code", "", 1),
     ("newton_vbd", "Newton VBD", "Newton's Vertex Block Descent cloth solver", "", 3),
     # Newton XPBD (number 4) is hidden: Newton 1.8's XPBD adds spring corrections without averaging, so cloth
     # springs diverge unless soft and stretchy. The backend stays in worker/backends/newton_cloth.py.
 ]
 SUPPORTED_DEVICES = {
-    "nedo_metal": ("metal",),
-    "nedo_official": ("cuda",),
+    "nedo": ("metal", "cuda"),
     "newton_vbd": ("cpu", "metal", "cuda"),
     "newton_xpbd": ("cpu", "metal", "cuda"),
 }
@@ -139,7 +138,7 @@ class NewtonBlenderPreferences(bpy.types.AddonPreferences):
 
 
 class NewtonSceneSettings(bpy.types.PropertyGroup):
-    solver: bpy.props.EnumProperty(name="Solver", items=SOLVER_ITEMS, default="nedo_metal" if sys.platform == "darwin" else "nedo_official")
+    solver: bpy.props.EnumProperty(name="Solver", items=SOLVER_ITEMS, default="nedo")
     device: bpy.props.EnumProperty(name="Device", items=DEVICE_ITEMS, default="metal" if sys.platform == "darwin" else "cuda")
     substeps: bpy.props.IntProperty(name="Substeps", default=5, min=1, description="Solver steps per frame (NeDO uses its own 300 Hz step)")
     iterations: bpy.props.IntProperty(name="Iterations", default=20, min=1, description="Solver iterations per step. Fewer is faster; NeDO needs about 20 where cloth is squeezed between colliders")
@@ -162,7 +161,14 @@ TYPE_ITEMS = [
 TYPE_NAMES = {"CLOTH": "cloth", "COLLIDER": "collider", "RIGID_BODY": "rigid body", "SOFT_BODY": "soft body"}
 TYPE_PLURALS = {"CLOTH": "cloths", "COLLIDER": "colliders", "RIGID_BODY": "rigid bodies", "SOFT_BODY": "soft bodies"}
 # Which simulated types each solver handles. Colliders work with every solver.
-SOLVER_TYPES = {"nedo_metal": {"CLOTH"}, "nedo_official": {"CLOTH"}, "newton_vbd": {"CLOTH"}, "newton_xpbd": {"CLOTH"}}
+SOLVER_TYPES = {"nedo": {"CLOTH"}, "newton_vbd": {"CLOTH"}, "newton_xpbd": {"CLOTH"}}
+
+
+def backend(settings):
+    """The worker backend for the chosen solver and device. NeDO has one implementation per GPU vendor."""
+    if settings.solver == "nedo":
+        return "nedo_metal" if settings.device == "metal" else "nedo_official"
+    return settings.solver
 SIMULATED_TYPES = set().union(*SOLVER_TYPES.values())
 
 
@@ -270,7 +276,7 @@ def preflight(context):
     nedo = settings.solver.startswith("nedo")
     if scene.render.fps_base != 1.0:
         errors.append("Fractional frame rates (such as 29.97) aren't supported yet. Use a whole number in Output > Format")
-    if settings.solver == "nedo_metal" and not colliders:
+    if backend(settings) == "nedo_metal" and not colliders:
         errors.append("NeDO (Apple GPU) needs at least one collider, such as a floor. Select a mesh and press Make Collider")
     depsgraph = context.evaluated_depsgraph_get()
     for o in colliders:
@@ -420,7 +426,7 @@ def export_job(context, live=False):
     job_colliders = [job_mod.Collider(np.stack(v), t) for v, t in zip(collider_frames, collider_tris)]
 
     job_settings = job_mod.JobSettings(
-        solver=settings.solver,
+        solver=backend(settings),
         device=settings.device,
         frames=frame_end - frame_start,
         fps=scene.render.fps,
@@ -532,7 +538,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
         report_warnings(self, context)
 
         try:
-            argv, env = worker_command(settings.solver, "run.py", job_dir)
+            argv, env = worker_command(backend(settings), "run.py", job_dir)
         except ValueError as error:
             self.report({"ERROR"}, str(error))
             return {"CANCELLED"}
@@ -555,7 +561,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
             return {"FINISHED"}
         self._timer = context.window_manager.event_timer_add(0.5, window=context.window)
         context.window_manager.modal_handler_add(self)
-        context.workspace.status_text_set(f"Newton: starting {settings.solver}...")
+        context.workspace.status_text_set(f"Newton: starting {backend(settings)}...")
         return {"RUNNING_MODAL"}
 
     def modal(self, context, event):
@@ -596,7 +602,7 @@ class NEWTON_OT_bake(bpy.types.Operator):
 
 
 
-LIVE_SOLVERS = ("nedo_metal", "nedo_official", "newton_vbd", "newton_xpbd")
+LIVE_SOLVERS = ("nedo", "newton_vbd", "newton_xpbd")
 
 
 class LiveSession:
@@ -623,7 +629,7 @@ class LiveSession:
         self.error = ""
         self.sync_mode = scene.sync_mode
         scene.sync_mode = "NONE"
-        argv, env = worker_command(context.scene.newton.solver, "live.py", job_dir)
+        argv, env = worker_command(backend(context.scene.newton), "live.py", job_dir)
         self.log = open(job_dir / "live.log", "w")
         self.process = subprocess.Popen(argv, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log)
         self.apply(self.receive(), scene.frame_current)
@@ -865,7 +871,7 @@ class NEWTON_PT_scene_quality(bpy.types.Panel):
         layout.prop(settings, "iterations")
         if settings.solver.startswith("newton"):
             layout.prop(settings, "substeps")
-        if settings.solver != "nedo_metal":
+        if backend(settings) != "nedo_metal":
             layout.prop(settings, "self_contact")
 
 

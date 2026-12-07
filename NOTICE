@@ -1,0 +1,24 @@
+newton-blender
+Copyright 2026 LUKE-hyungjin
+
+Everything outside addon/ is licensed under the Apache License 2.0 (see LICENSE).
+The Blender add-on in addon/newton_blender/ is licensed under GPL-3.0-or-later
+(see addon/newton_blender/LICENSE), as Blender requires for add-ons.
+
+This project does not include third-party solver code. The setup scripts
+download and install it separately. The worker calls these projects through
+their public interfaces:
+
+- Neural Deformable Optimizer (NeDO), by Jingyu Zhou, Chenyang Zhou, Junjie Cao,
+  Miles Macklin and Anka He Chen. https://github.com/zhojyu/nedo (Apache-2.0),
+  including its pretrained checkpoint 2026-12-05.
+- NeDO-Metal, an MLX and Metal port of NeDO by eDeveloperOZ.
+  https://github.com/eDeveloperOZ/NeDO-Metal (Apache-2.0)
+- Newton physics engine, The Newton Developers.
+  https://github.com/newton-physics/newton (Apache-2.0)
+- NVIDIA Warp. https://github.com/NVIDIA/warp (Apache-2.0)
+- warp-metal, a Metal backend for Warp by innate-inc.
+  https://github.com/innate-inc/warp-metal (Apache-2.0)
+
+patches/newton-1.8.0-metal-nextafter.patch modifies Newton
+(newton/_src/solvers/vbd/interval_arithmetic.py) so it compiles on Metal.
