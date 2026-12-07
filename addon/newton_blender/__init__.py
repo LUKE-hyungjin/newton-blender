@@ -309,6 +309,11 @@ def report_warnings(operator, context):
         operator.report({"WARNING"}, warning)
 
 
+# Stand-in voxel size as a fraction of the object's size, and how far its surface is pushed out, in voxels.
+STAND_IN_RESOLUTION = 120.0
+STAND_IN_GROW = 0.5
+
+
 def voxel_proxy(obj, context):
     """A hidden, closed stand-in for an open collider: voxel-remeshed, parented to the original."""
     depsgraph = context.evaluated_depsgraph_get()
@@ -320,12 +325,16 @@ def voxel_proxy(obj, context):
     proxy.matrix_parent_inverse.identity()
     proxy.matrix_basis.identity()
     local_size = max(max(v.co[i] for v in mesh.vertices) - min(v.co[i] for v in mesh.vertices) for i in range(3))
-    voxel = max(local_size / 60.0, 1e-4)
+    voxel = max(local_size / STAND_IN_RESOLUTION, 1e-4)
     solidify = proxy.modifiers.new("Close", "SOLIDIFY")
     # Thicken behind the surface (against the normals) so the outer surface stays where the user put it.
     solidify.thickness, solidify.offset = voxel * 1.5, -1.0
     remesh = proxy.modifiers.new("Remesh", "REMESH")
     remesh.mode, remesh.voxel_size = "VOXEL", voxel
+    # Voxel remeshing shaves thin features (brows, ears) by up to a voxel, and cloth rests on the stand-in, so the
+    # visible mesh would poke through it. Pushing the surface out by part of a voxel keeps the original inside.
+    grow = proxy.modifiers.new("Enclose", "DISPLACE")
+    grow.mid_level, grow.strength = 0.0, voxel * STAND_IN_GROW
     proxy.display_type, proxy.hide_render = "WIRE", True
     proxy.newton_role = "COLLIDER"
     # Hidden with the eye (not the monitor icon), so the depsgraph still evaluates its remesh for the solver.
