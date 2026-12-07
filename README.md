@@ -4,7 +4,9 @@ A Blender add-on that simulates cloth with [NeDO](https://zhoujingyu.com/nedo/) 
 
 This is an unofficial community project. It is not affiliated with or endorsed by NVIDIA, the Newton project, the NeDO authors, or the Blender Foundation.
 
-<!-- demo video goes here -->
+![Three cloth layers drop onto Suzanne, who turns her head](docs/media/suzanne_nedo.gif)
+
+*Three layers of cloth dropped onto Suzanne as she turns her head, simulated by NeDO on an M3 Pro (Metal) through the add-on and rendered with EEVEE. No layer passes through another in an audit of every 10th frame. The scene is [demo/suzanne_drape.py](demo/suzanne_drape.py).*
 
 ## What you get
 
