@@ -35,7 +35,7 @@ CLIPS = {
     "b_blender_q10": ("B/blender_q10", 91, 90),
     "b_nedo": ("B/nedo_metal", 91, 90),
     "hero_nedo": ("hero", 121, 120),
-    "dance_nedo": ("dance", 135, 30),
+    "dance_nedo": ("dance", 204, 30),
 }
 
 FLOOR, BACKGROUND, CLAY = "#3a3d42", "#24272b", "#c9c3b8"
@@ -47,8 +47,8 @@ TARGET = (0.0, 0.0, 0.32)
 CAM_AZIMUTH = math.degrees(math.atan2(-2.3, 2.1))
 CAM_ELEVATION, CAM_DISTANCE, CAM_LENS = 20.0, 3.3, 50.0
 HERO_DISTANCE, HERO_ORBIT = (3.6, 2.75), (-10.0, 10.0)
-# NeDO's ballet example (demo/nedo_ballet.py): clip frame k shows scene frame DANCE_START + 2k, sim time 2.5 s on.
-DANCE_START, DANCE_AZIMUTH, DANCE_ORBIT = 151, -30.0, (-7.5, 7.5)
+# NeDO's ballet example (demo/nedo_ballet.py): clip frame k shows scene frame DANCE_START + 2k, sim time 1.0 s on.
+DANCE_START, DANCE_AZIMUTH, DANCE_ORBIT = 61, -30.0, (-7.5, 7.5)
 DANCE_ELEVATION, DANCE_DISTANCE, DANCE_AIM = 6.0, 5.8, 0.95
 
 
