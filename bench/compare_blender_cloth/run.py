@@ -5,8 +5,10 @@ From the repository root, with the Python that has libigl (see spikes/nedo_metal
 
     spikes/nedo_metal/vendor/.venv/bin/python bench/compare_blender_cloth/run.py [--scenes A,B] [--contenders nedo_metal] [--resume | --skip-bake]
 
-BLENDER sets the Blender binary. Bakes run one at a time. Each (scene, contender) gets a cold run in an empty Warp
-kernel cache, then two warm runs; the warm passes go in opposite contender orders so drift favors no one.
+BLENDER sets the Blender binary. Bakes run one at a time, in passes over the contenders. The first pass ("cold")
+runs each add-on solver in an empty Warp kernel cache, as a warm-up. Blender Cloth compiles nothing, so its cold
+run is already one of its two timed runs. The add-on solvers are timed on the two warm passes, which go in
+opposite contender orders so drift favors no one.
 Runs, logs and renders go to out/compare_blender_cloth/; results.json goes next to this file.
 """
 
@@ -27,11 +29,15 @@ ROOT = HERE.parents[1]
 OUT = ROOT / "out" / "compare_blender_cloth"
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender-5.3.app/Contents/MacOS/Blender")
 SCENES = ("A", "B", "C")
-CONTENDERS = ("blender_q5", "blender_q10", "nedo_metal", "newton_vbd")
-PASSES = ("cold", "warm1", "warm2")
+CONTENDERS = ("blender_q5", "blender_q5_self5mm", "blender_q10", "nedo_metal", "newton_vbd")
 
 sys.path.insert(0, str(HERE))
 import audit  # noqa: E402
+
+
+def timed(contender):
+    """The two runs a contender is timed on."""
+    return ("cold", "warm1") if contender.startswith("blender") else ("warm1", "warm2")
 
 
 def rel(path):
@@ -49,7 +55,7 @@ def bake_all(scenes, contenders, resume):
             for contender in order:
                 cache = OUT / "warp_cache" / scene / contender
                 run_dir = OUT / scene / contender / name
-                if resume and (run_dir / "run.json").exists():
+                if name not in ("cold", *timed(contender)) or (resume and (run_dir / "run.json").exists()):
                     continue
                 if name == "cold":
                     shutil.rmtree(cache, ignore_errors=True)
@@ -77,10 +83,12 @@ def evaluate(scene, contenders):
     blender(OUT / scene / "refs.log", "refs", scene, refs)
     out = {}
     for contender in contenders:
-        runs = {name: load_run(scene, contender, name) for name in PASSES}
-        run_dir, info = runs["warm1"]
-        scored = audit.score(run_dir / info["job_dir"], refs, stride=10)
-        drift = np.abs(last_positions(*runs["warm1"]) - last_positions(*runs["warm2"])).max()
+        first, second = timed(contender)
+        runs = {name: load_run(scene, contender, name) for name in ("cold", first, second)}
+        info = runs[first][1]
+        # Some solvers are not bit-for-bit repeatable, so both timed runs are audited.
+        audits = {name: audit.score(runs[name][0] / runs[name][1]["job_dir"], refs, stride=10) for name in (first, second)}
+        drift = np.abs(last_positions(*runs[first]) - last_positions(*runs[second])).max()
         timing = {}
         for name, (_, i) in runs.items():
             keys = ("ok", "wall_s", "cpu_s", "worker_cpu_s", "worker_ms_per_frame", "first_frame_s", "steady_ms_per_frame")
@@ -88,16 +96,16 @@ def evaluate(scene, contenders):
         out[contender] = {
             "settings": info["settings"],
             "timing": timing,
-            "audited_run": "warm1",
-            "warm_runs_last_frame_max_diff_m": float(drift),
-            **scored,
+            "timed_runs": [first, second],
+            "timed_runs_last_frame_max_diff_m": float(drift),
+            "audits": audits,
         }
     return out
 
 
 def render(scene, contenders, frames):
     shots = OUT / scene / "render"
-    picks = [f"{c}={OUT / scene / c / 'warm1'}" for c in contenders]
+    picks = [f"{c}={OUT / scene / c / timed(c)[0]}" for c in contenders]
     blender(OUT / scene / "render.log", "render", scene, shots, ",".join(map(str, frames)), *picks)
     inputs, rows = [], []
     for r, f in enumerate(frames):
@@ -141,22 +149,34 @@ def table(results):
     lines = []
     for scene, data in results["scenes"].items():
         frames, n = data["frames"], data["audited_frames"]
-        lines += [f"\n### Scene {scene}: {data['description']}\n", "| Contender | Cold bake (s) | Warm bakes (s) | Warm ms/frame | Steady ms/frame | First frame (s) | CPU cores busy |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        lines += [f"\n### Scene {scene}: {data['description']}\n", "| Contender | Cold bake (s) | Timed bakes (s) | ms/frame | Steady ms/frame | Time to first frame (s) | CPU cores busy |", "| --- | --- | --- | --- | --- | --- | --- |"]
         for c, r in data["contenders"].items():
-            t = r["timing"]
-            warm = [t["warm1"]["wall_s"], t["warm2"]["wall_s"]]
-            steady = [t[p].get("steady_ms_per_frame", t[p]["wall_s"] / frames * 1e3) for p in ("warm1", "warm2")]
-            first = [t[p].get("first_frame_s") for p in ("warm1", "warm2")]
-            cpu = t["warm1"].get("cpu_s", t["warm1"].get("worker_cpu_s")) / t["warm1"]["wall_s"]
+            t, runs = r["timing"], r["timed_runs"]
+            warm = [t[p]["wall_s"] for p in runs]
+            steady = [t[p].get("steady_ms_per_frame", t[p]["wall_s"] / frames * 1e3) for p in runs]
+            first = [t[p].get("first_frame_s") for p in runs]
+            cpu = t[runs[0]].get("cpu_s", t[runs[0]].get("worker_cpu_s")) / t[runs[0]]["wall_s"]
             lines.append(
                 f"| {c} | {t['cold']['wall_s']:.1f} | {warm[0]:.1f}, {warm[1]:.1f} | {np.mean(warm) / frames * 1e3:.0f} | "
                 f"{min(steady):.0f} to {max(steady):.0f} | {'-' if first[0] is None else f'{min(first):.1f} to {max(first):.1f}'} | {cpu:.1f} |"
             )
-        lines += ["", f"Penetrations, max per audited frame (frames with any, of {n}):", "", "| Contender | Self pairs | Layer pairs | Collider pairs | Verts inside collider | Stretch p99 | Stretch max |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        lines += [
+            "",
+            f"Penetrations are the max per audited frame, with the number of frames that have any (of {n}) in parentheses. Two values are the two timed runs, where they differ.",
+            "",
+            "| Contender | Self pairs | Layer pairs | Collider pairs | Verts inside collider | Stretch p99 | Stretch max | Farthest vertex (m) | End clearance to body (mm) |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        ]
         for c, r in data["contenders"].items():
-            s = r["summary"]
-            cells = " | ".join(f"{s[m]['max']} ({s[m]['frames_with_any']})" for m in audit.METRICS)
-            lines.append(f"| {c} | {cells} | {r['stretch_last_frame']['p99']:.3f} | {r['stretch_last_frame']['max']:.3f} |")
+            runs = [r["audits"][p] for p in r["timed_runs"]]
+
+            def cell(text_of):
+                return ", ".join(dict.fromkeys(text_of(a) for a in runs))
+
+            cells = [cell(lambda a, m=m: f"{a['summary'][m]['max']} ({a['summary'][m]['frames_with_any']})") for m in audit.METRICS]
+            cells += [cell(lambda a: f"{a['stretch_last_frame']['p99']:.3f}"), cell(lambda a: f"{a['stretch_last_frame']['max']:.3f}")]
+            cells += [cell(lambda a: f"{a['last_frame_max_radius_m']:.2f}"), cell(lambda a: f"{a['per_frame'][-1]['min_signed_dist_m'][0] * 1e3:.0f}")]
+            lines.append(f"| {c} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
@@ -183,7 +203,7 @@ def main():
     for scene in scenes:
         data = evaluate(scene, contenders)
         frames = json.loads((OUT / scene / contenders[0] / "warm1" / "run.json").read_text())["frames"]
-        any_run = next(iter(data.values()))
+        any_run = next(iter(next(iter(data.values()))["audits"].values()))
         results["scenes"][scene] = {
             "description": DESCRIPTIONS[scene],
             "frames": frames,

@@ -31,9 +31,12 @@ LAYER_GAP = 0.012
 FPS = 60
 
 # Blender Cloth keeps every default except these. "layers": self collision only where a scene has several sheets.
+# At the default 15 mm self-collision distance, every scene here explodes once self collision is on, so the runs
+# with self collision everywhere use 5 mm, which is below the 12 mm layer gap and the 10 to 24 mm edges.
 CONTENDERS = {
     "blender_q5": {"kind": "blender", "quality": 5, "collision_quality": 2, "self_collision": "layers"},
-    "blender_q10": {"kind": "blender", "quality": 10, "collision_quality": 5, "self_collision": "always"},
+    "blender_q5_self5mm": {"kind": "blender", "quality": 5, "collision_quality": 2, "self_collision": "always", "self_distance_min": 0.005},
+    "blender_q10": {"kind": "blender", "quality": 10, "collision_quality": 5, "self_collision": "always", "self_distance_min": 0.005},
     "nedo_metal": {"kind": "addon", "solver": "nedo_metal", "device": "metal"},
     "newton_vbd": {"kind": "addon", "solver": "newton_vbd", "device": "metal"},
 }
@@ -151,6 +154,8 @@ def bake_blender(scene_name, contender, run_dir):
     mod.settings.quality = settings["quality"]
     mod.collision_settings.collision_quality = settings["collision_quality"]
     mod.collision_settings.use_self_collision = settings["self_collision"] == "always" or len(sheets) > 1
+    if "self_distance_min" in settings:
+        mod.collision_settings.self_distance_min = settings["self_distance_min"]
     mod.point_cache.frame_start, mod.point_cache.frame_end = scene.frame_start, scene.frame_end
     for c in colliders:
         c.modifiers.new("Collision", "COLLISION")
@@ -160,12 +165,15 @@ def bake_blender(scene_name, contender, run_dir):
     with bpy.context.temp_override(scene=scene, active_object=cloth, point_cache=mod.point_cache):
         result = bpy.ops.ptcache.bake(bake=True)
     wall, cpu = time.perf_counter() - t0, time.process_time() - cpu0
+    cache_info = mod.point_cache.info
 
+    t1 = time.perf_counter()
     frames = []
     for f in range(scene.frame_start, scene.frame_end + 1):
         scene.frame_set(f)
         frames.append(evaluated_verts(cloth))
     positions = np.stack(frames)
+    readback = time.perf_counter() - t1
     job_dir = run_dir / "job"
     job_dir.mkdir()
     start = 0
@@ -179,6 +187,8 @@ def bake_blender(scene_name, contender, run_dir):
         "ok": result == {"FINISHED"} and bool(np.isfinite(positions).all()),
         "wall_s": wall,
         "cpu_s": cpu,
+        "readback_s": readback,
+        "cache_info": cache_info,
         "job_dir": "job",
         "settings": {
             "quality": s.quality,
@@ -315,6 +325,8 @@ def render(scene_name, out_dir, frames, runs):
     for field in [p.identifier for p in scene.render.bl_rna.properties if p.identifier.startswith("use_stamp_")]:
         setattr(scene.render, field, False)
     scene.render.use_stamp_note, scene.render.stamp_font_size = True, 28
+    scene.render.stamp_foreground, scene.render.stamp_background = (1, 1, 1, 1), (0, 0, 0, 1)
+    scene.render.image_settings.color_mode = "RGB"
     out_dir.mkdir(parents=True, exist_ok=True)
     for label, run_dir in runs:
         info = json.loads((run_dir / "run.json").read_text())

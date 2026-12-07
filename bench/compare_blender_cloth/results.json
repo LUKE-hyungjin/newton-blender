@@ -6,15 +6,15 @@
   "gpu_cores": 18,
   "memory_gb": 36,
   "macos": "26.5.2",
-  "load_average": "{ 2.80 2.94 2.95 }",
+  "load_average": "{ 5.27 6.91 9.19 }",
   "blender": "Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)",
   "newton_env": "newton 1.8.0 warp 1.17.0 warp-metal 1.17.0.3",
   "nedo_metal_env": "mlx 0.32.5 warp 1.18.0",
   "nedo_metal_commit": "6322482fb651c9f0c5016c982587b8d3acc442a2",
-  "addon_commit": "f80603c",
+  "addon_commit": "d6a85ca",
   "python": "3.12.13"
  },
- "load_average_after": "{ 3.83 3.25 3.06 }",
+ "load_average_after": "{ 8.61 7.66 9.04 }",
  "scenes": {
   "A": {
    "description": "one 1 m sheet, 2,500 vertices, onto a UV sphere on a floor, 120 frames at 60 fps",
@@ -45,195 +45,1150 @@
      "timing": {
       "cold": {
        "ok": true,
-       "wall_s": 5.3016983745619655,
-       "cpu_s": 36.75284
+       "wall_s": 5.28987883310765,
+       "cpu_s": 36.881355
       },
       "warm1": {
        "ok": true,
-       "wall_s": 5.358693666756153,
-       "cpu_s": 37.689222
-      },
-      "warm2": {
-       "ok": true,
-       "wall_s": 5.339094041846693,
-       "cpu_s": 37.057913
+       "wall_s": 5.474916875362396,
+       "cpu_s": 37.207978999999995
       }
      },
-     "audited_run": "warm1",
-     "warm_runs_last_frame_max_diff_m": 0.0,
-     "finite": true,
-     "audited_frames": 13,
-     "collider_names": [
-      "Sphere",
-      "Floor"
+     "timed_runs": [
+      "cold",
+      "warm1"
      ],
-     "summary": {
-      "self": {
-       "max": 1593,
-       "frames_with_any": 11
+     "timed_runs_last_frame_max_diff_m": 0.023321837186813354,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 1593,
+         "frames_with_any": 11
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0421947240829468,
+        "max": 1.1899385452270508
+       },
+       "last_frame_max_radius_m": 0.38372093931362733,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0339,
+          0.328
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 1593,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1158
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 1289,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0315,
+          0.115
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 1202,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0307,
+          0.1153
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 1122,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0308,
+          0.1144
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 1192,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0308,
+          0.1144
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 1172,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1142
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 1175,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0309,
+          0.1138
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 1214,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1142
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 1195,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.111
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 1209,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0311,
+          0.1107
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 1207,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0311,
+          0.1102
+         ]
+        }
+       ]
       },
-      "layer": {
-       "max": 0,
-       "frames_with_any": 0
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 1593,
+         "frames_with_any": 11
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0406852960586548,
+        "max": 1.1689858436584473
+       },
+       "last_frame_max_radius_m": 0.3841848466156449,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0339,
+          0.328
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 1593,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1158
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 1280,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0316,
+          0.1151
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 1194,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1153
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 1108,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0307,
+          0.1143
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 1178,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0307,
+          0.1142
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 1144,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0309,
+          0.1139
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 1175,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1133
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 1187,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1137
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 1190,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0311,
+          0.1105
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 1200,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0311,
+          0.1103
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 1224,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0311,
+          0.1101
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "blender_q5_self5mm": {
+     "settings": {
+      "quality": 5,
+      "mass_per_vertex_kg": 0.3,
+      "tension": 15.0,
+      "compression": 15.0,
+      "shear": 5.0,
+      "bending": 0.5,
+      "air_damping": 1.0,
+      "collision_quality": 2,
+      "distance_min_m": 0.015,
+      "self_collision": true,
+      "self_distance_min_m": 0.005,
+      "collider_thickness_outer_m": 0.02,
+      "threads": 12
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 6.202245292253792,
+       "cpu_s": 41.655397
       },
-      "body": {
-       "max": 0,
-       "frames_with_any": 0
-      },
-      "inside": {
-       "max": 0,
-       "frames_with_any": 0
+      "warm1": {
+       "ok": true,
+       "wall_s": 5.9474650006741285,
+       "cpu_s": 41.165535
       }
      },
-     "stretch_last_frame": {
-      "p99": 1.044161081314087,
-      "max": 1.1678396463394165
-     },
-     "per_frame": [
-      {
-       "frame": 0,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.1507,
-        0.75
+     "timed_runs": [
+      "cold",
+      "warm1"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.018934916704893112,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0445524454116821,
+        "max": 1.1937214136123657
+       },
+       "last_frame_max_radius_m": 0.4077971815175833,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0339,
+          0.3279
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1091
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0299,
+          0.1123
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.03,
+          0.1103
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.1096
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0301,
+          0.1102
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.11
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.1101
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.03,
+          0.1101
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0299,
+          0.1107
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0297,
+          0.1103
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0297,
+          0.1105
+         ]
+        }
        ]
       },
-      {
-       "frame": 10,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0339,
-        0.328
-       ]
-      },
-      {
-       "frame": 20,
-       "self": 1593,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.031,
-        0.1158
-       ]
-      },
-      {
-       "frame": 30,
-       "self": 1289,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0315,
-        0.115
-       ]
-      },
-      {
-       "frame": 40,
-       "self": 1202,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0307,
-        0.1153
-       ]
-      },
-      {
-       "frame": 50,
-       "self": 1122,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0308,
-        0.1144
-       ]
-      },
-      {
-       "frame": 60,
-       "self": 1187,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0308,
-        0.1144
-       ]
-      },
-      {
-       "frame": 70,
-       "self": 1156,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.031,
-        0.1142
-       ]
-      },
-      {
-       "frame": 80,
-       "self": 1183,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.031,
-        0.1138
-       ]
-      },
-      {
-       "frame": 90,
-       "self": 1210,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.031,
-        0.1139
-       ]
-      },
-      {
-       "frame": 100,
-       "self": 1181,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0311,
-        0.1111
-       ]
-      },
-      {
-       "frame": 110,
-       "self": 1188,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0311,
-        0.111
-       ]
-      },
-      {
-       "frame": 120,
-       "self": 1219,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0311,
-        0.1108
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0425983667373657,
+        "max": 1.1937628984451294
+       },
+       "last_frame_max_radius_m": 0.4045807508967891,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0339,
+          0.3279
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.031,
+          0.1091
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0299,
+          0.1123
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.03,
+          0.1105
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.1099
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.1104
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0303,
+          0.1102
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.1104
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.03,
+          0.1102
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0299,
+          0.111
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0299,
+          0.1109
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0297,
+          0.1109
+         ]
+        }
        ]
       }
-     ]
+     }
+    },
+    "blender_q10": {
+     "settings": {
+      "quality": 10,
+      "mass_per_vertex_kg": 0.3,
+      "tension": 15.0,
+      "compression": 15.0,
+      "shear": 5.0,
+      "bending": 0.5,
+      "air_damping": 1.0,
+      "collision_quality": 5,
+      "distance_min_m": 0.015,
+      "self_collision": true,
+      "self_distance_min_m": 0.005,
+      "collider_thickness_outer_m": 0.02,
+      "threads": 12
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 12.874320541508496,
+       "cpu_s": 105.002705
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 12.97422737441957,
+       "cpu_s": 106.157198
+      }
+     },
+     "timed_runs": [
+      "cold",
+      "warm1"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.044805124402046204,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0206818580627441,
+        "max": 1.055127739906311
+       },
+       "last_frame_max_radius_m": 0.4076217960776356,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.035,
+          0.3016
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0339,
+          0.1184
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0342,
+          0.11
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0337,
+          0.1112
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0336,
+          0.1105
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0336,
+          0.1107
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0335,
+          0.1119
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0335,
+          0.1113
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0333,
+          0.1119
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0329,
+          0.1121
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0324,
+          0.1123
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.032,
+          0.1129
+         ]
+        }
+       ]
+      },
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0211879014968872,
+        "max": 1.054534912109375
+       },
+       "last_frame_max_radius_m": 0.40731240853369244,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.035,
+          0.3016
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0344,
+          0.1189
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.034,
+          0.111
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0336,
+          0.1108
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.033,
+          0.1103
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0325,
+          0.1104
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0324,
+          0.1104
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0322,
+          0.1104
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0321,
+          0.1104
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.032,
+          0.1103
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0319,
+          0.1103
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0318,
+          0.1103
+         ]
+        }
+       ]
+      }
+     }
     },
     "nedo_metal": {
      "settings": {
@@ -252,204 +1207,5408 @@
      "timing": {
       "cold": {
        "ok": true,
-       "wall_s": 12.71715616621077,
-       "worker_cpu_s": 6.222818,
-       "worker_ms_per_frame": 104.34395625100781,
-       "first_frame_s": 1.8073603324592113,
-       "steady_ms_per_frame": 91.27501471109
+       "wall_s": 13.041311708278954,
+       "worker_cpu_s": 6.283054,
+       "worker_ms_per_frame": 107.00585799446951,
+       "first_frame_s": 1.808066333644092,
+       "steady_ms_per_frame": 94.10300175463702
       },
       "warm1": {
        "ok": true,
-       "wall_s": 11.52837754227221,
-       "worker_cpu_s": 4.9979890000000005,
-       "worker_ms_per_frame": 94.49070174402247,
-       "first_frame_s": 0.5597910415381193,
-       "steady_ms_per_frame": 92.07432073767946
+       "wall_s": 12.188070750795305,
+       "worker_cpu_s": 5.158782,
+       "worker_ms_per_frame": 99.87135799601674,
+       "first_frame_s": 0.5512511665001512,
+       "steady_ms_per_frame": 97.72028641759597
       },
       "warm2": {
        "ok": true,
-       "wall_s": 11.452988999895751,
-       "worker_cpu_s": 5.064392,
-       "worker_ms_per_frame": 93.9208923606202,
-       "first_frame_s": 0.4445646246895194,
-       "steady_ms_per_frame": 92.17060049760993
+       "wall_s": 11.738010250031948,
+       "worker_cpu_s": 5.17023,
+       "worker_ms_per_frame": 96.16185763540368,
+       "first_frame_s": 0.5918474169448018,
+       "steady_ms_per_frame": 93.21956231626642
       }
      },
-     "audited_run": "warm1",
-     "warm_runs_last_frame_max_diff_m": 0.0,
-     "finite": true,
-     "audited_frames": 13,
-     "collider_names": [
-      "Sphere",
-      "Floor"
+     "timed_runs": [
+      "warm1",
+      "warm2"
      ],
-     "summary": {
-      "self": {
-       "max": 0,
-       "frames_with_any": 0
+     "timed_runs_last_frame_max_diff_m": 0.024677634239196777,
+     "audits": {
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0504984855651855,
+        "max": 1.0643072128295898
+       },
+       "last_frame_max_radius_m": 0.39551778767215146,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0132,
+          0.6093
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0043,
+          0.1839
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0613
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0047,
+          0.0672
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0047,
+          0.0615
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0542
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0501
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0469
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0512
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0493
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0481
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0472
+         ]
+        }
+       ]
       },
-      "layer": {
-       "max": 0,
-       "frames_with_any": 0
-      },
-      "body": {
-       "max": 0,
-       "frames_with_any": 0
-      },
-      "inside": {
-       "max": 0,
-       "frames_with_any": 0
+      "warm2": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.050524115562439,
+        "max": 1.0623283386230469
+       },
+       "last_frame_max_radius_m": 0.39664835935290926,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0132,
+          0.6093
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0043,
+          0.1839
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0614
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0047,
+          0.0672
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0047,
+          0.0613
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0545
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0503
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.047
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0503
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0491
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0478
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0469
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "newton_vbd": {
+     "settings": {
+      "solver": "newton_vbd",
+      "device": "metal",
+      "substeps": 5,
+      "iterations": 20,
+      "self_contact": true,
+      "stand_in_z_range_m": {
+       "Floor_collider": [
+        -0.075,
+        0.0
+       ]
       }
      },
-     "stretch_last_frame": {
-      "p99": 1.050489902496338,
-      "max": 1.064120888710022
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 22.29885866586119,
+       "worker_cpu_s": 12.639881,
+       "worker_ms_per_frame": 177.0920625034099,
+       "first_frame_s": 5.730542749166489,
+       "steady_ms_per_frame": 131.8474166690051
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 19.44151191599667,
+       "worker_cpu_s": 9.956162,
+       "worker_ms_per_frame": 154.96602153095105,
+       "first_frame_s": 3.128754916600883,
+       "steady_ms_per_frame": 131.47894713338934
+      },
+      "warm2": {
+       "ok": true,
+       "wall_s": 19.40335529204458,
+       "worker_cpu_s": 9.664092,
+       "worker_ms_per_frame": 154.72264722920954,
+       "first_frame_s": 3.0213376665487885,
+       "steady_ms_per_frame": 132.17197339042647
+      }
      },
-     "per_frame": [
-      {
-       "frame": 0,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.1507,
-        0.75
+     "timed_runs": [
+      "warm1",
+      "warm2"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.09987390041351318,
+     "audits": {
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 12,
+         "frames_with_any": 10
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.020737886428833,
+        "max": 1.0558841228485107
+       },
+       "last_frame_max_radius_m": 0.4053978771859917,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0325,
+          0.6312
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.004,
+          0.4604
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 12,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0035,
+          0.3053
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0035,
+          0.1715
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0026,
+          0.083
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0029,
+          0.0661
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 7,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0035,
+          0.0612
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 7,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0034,
+          0.0636
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 7,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0033,
+          0.0604
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 7,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0032,
+          0.0597
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 7,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0032,
+          0.0599
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 7,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0033,
+          0.0588
+         ]
+        }
        ]
       },
-      {
-       "frame": 10,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0132,
-        0.6093
-       ]
-      },
-      {
-       "frame": 20,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0043,
-        0.1839
-       ]
-      },
-      {
-       "frame": 30,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0048,
-        0.0613
-       ]
-      },
-      {
-       "frame": 40,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0047,
-        0.0672
-       ]
-      },
-      {
-       "frame": 50,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0047,
-        0.0615
-       ]
-      },
-      {
-       "frame": 60,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0048,
-        0.0542
-       ]
-      },
-      {
-       "frame": 70,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0048,
-        0.0501
-       ]
-      },
-      {
-       "frame": 80,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0048,
-        0.0469
-       ]
-      },
-      {
-       "frame": 90,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0048,
-        0.0512
-       ]
-      },
-      {
-       "frame": 100,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0048,
-        0.0493
-       ]
-      },
-      {
-       "frame": 110,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0048,
-        0.0481
-       ]
-      },
-      {
-       "frame": 120,
-       "self": 0,
-       "layer": 0,
-       "body": 0,
-       "inside": 0,
-       "min_signed_dist_m": [
-        0.0048,
-        0.0472
+      "warm2": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 29,
+         "frames_with_any": 10
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0203801393508911,
+        "max": 1.0523146390914917
+       },
+       "last_frame_max_radius_m": 0.4092798139285547,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1507,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0325,
+          0.6312
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.004,
+          0.4605
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 9,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0035,
+          0.3052
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 29,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0034,
+          0.1703
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 19,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0031,
+          0.0793
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 22,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0035,
+          0.0756
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 22,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0595
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 22,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0036,
+          0.0636
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 23,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0036,
+          0.0595
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 23,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0036,
+          0.0581
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 23,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0036,
+          0.0583
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 23,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0036,
+          0.0591
+         ]
+        }
        ]
       }
-     ]
+     }
+    }
+   }
+  },
+  "B": {
+   "description": "three 1 m sheets, 1,764 vertices each, 12 mm apart, onto Suzanne, who turns 75 degrees, 180 frames at 60 fps",
+   "frames": 180,
+   "audited_frames": 19,
+   "collider_names": [
+    "Suzanne",
+    "Floor"
+   ],
+   "side_by_side": "out/compare_blender_cloth/side_by_side_B.png",
+   "contenders": {
+    "blender_q5": {
+     "settings": {
+      "quality": 5,
+      "mass_per_vertex_kg": 0.3,
+      "tension": 15.0,
+      "compression": 15.0,
+      "shear": 5.0,
+      "bending": 0.5,
+      "air_damping": 1.0,
+      "collision_quality": 2,
+      "distance_min_m": 0.015,
+      "self_collision": true,
+      "self_distance_min_m": 0.015,
+      "collider_thickness_outer_m": 0.02,
+      "threads": 12
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 100.273063916713,
+       "cpu_s": 399.113728
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 100.7655597915873,
+       "cpu_s": 398.00383800000003
+      }
+     },
+     "timed_runs": [
+      "cold",
+      "warm1"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.0,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 10,
+         "frames_with_any": 13
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 32,
+         "frames_with_any": 2
+        },
+        "inside": {
+         "max": 3,
+         "frames_with_any": 1
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.4776607751846313,
+        "max": 1.6880605220794678
+       },
+       "last_frame_max_radius_m": 1.7464195317541804,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 10,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0168,
+          0.495
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 9,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0189,
+          0.4454
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0199,
+          0.3905
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0195,
+          0.3661
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0204,
+          0.3476
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0184,
+          0.3033
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0218,
+          0.1268
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0214,
+          0.0169
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0198,
+          0.0194
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0221,
+          0.019
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0188,
+          0.0207
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0237,
+          0.0151
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0209,
+          0.021
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 3,
+         "layer": 0,
+         "body": 32,
+         "inside": 3,
+         "min_signed_dist_m": [
+          -0.0074,
+          0.0194
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 0,
+         "layer": 0,
+         "body": 9,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0023,
+          0.0171
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0838,
+          0.0176
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.2314,
+          0.0135
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.3564,
+          0.0177
+         ]
+        }
+       ]
+      },
+      "warm1": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 10,
+         "frames_with_any": 13
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 32,
+         "frames_with_any": 2
+        },
+        "inside": {
+         "max": 3,
+         "frames_with_any": 1
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.4776607751846313,
+        "max": 1.6880605220794678
+       },
+       "last_frame_max_radius_m": 1.7464195317541804,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 10,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0168,
+          0.495
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 9,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0189,
+          0.4454
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0199,
+          0.3905
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0195,
+          0.3661
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0204,
+          0.3476
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0184,
+          0.3033
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0218,
+          0.1268
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0214,
+          0.0169
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0198,
+          0.0194
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0221,
+          0.019
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0188,
+          0.0207
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0237,
+          0.0151
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0209,
+          0.021
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 3,
+         "layer": 0,
+         "body": 32,
+         "inside": 3,
+         "min_signed_dist_m": [
+          -0.0074,
+          0.0194
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 0,
+         "layer": 0,
+         "body": 9,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0023,
+          0.0171
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0838,
+          0.0176
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.2314,
+          0.0135
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.3564,
+          0.0177
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "blender_q5_self5mm": {
+     "settings": {
+      "quality": 5,
+      "mass_per_vertex_kg": 0.3,
+      "tension": 15.0,
+      "compression": 15.0,
+      "shear": 5.0,
+      "bending": 0.5,
+      "air_damping": 1.0,
+      "collision_quality": 2,
+      "distance_min_m": 0.015,
+      "self_collision": true,
+      "self_distance_min_m": 0.005,
+      "collider_thickness_outer_m": 0.02,
+      "threads": 12
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 36.869489832781255,
+       "cpu_s": 180.06174000000001
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 37.2290976671502,
+       "cpu_s": 181.983664
+      }
+     },
+     "timed_runs": [
+      "cold",
+      "warm1"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.0,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 1157,
+         "frames_with_any": 17
+        },
+        "layer": {
+         "max": 915,
+         "frames_with_any": 17
+        },
+        "body": {
+         "max": 957,
+         "frames_with_any": 17
+        },
+        "inside": {
+         "max": 160,
+         "frames_with_any": 17
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.7580182552337646,
+        "max": 6.482534885406494
+       },
+       "last_frame_max_radius_m": 1.0201625312409586,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0222,
+          0.3076
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 11,
+         "layer": 88,
+         "body": 433,
+         "inside": 35,
+         "min_signed_dist_m": [
+          -0.0102,
+          0.1616
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 114,
+         "layer": 134,
+         "body": 537,
+         "inside": 43,
+         "min_signed_dist_m": [
+          -0.0108,
+          0.1301
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 138,
+         "layer": 180,
+         "body": 613,
+         "inside": 56,
+         "min_signed_dist_m": [
+          -0.0122,
+          0.1005
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 228,
+         "layer": 454,
+         "body": 607,
+         "inside": 45,
+         "min_signed_dist_m": [
+          -0.0098,
+          0.0977
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 394,
+         "layer": 496,
+         "body": 764,
+         "inside": 48,
+         "min_signed_dist_m": [
+          -0.0114,
+          0.0784
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 748,
+         "layer": 490,
+         "body": 578,
+         "inside": 49,
+         "min_signed_dist_m": [
+          -0.0122,
+          0.0449
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 791,
+         "layer": 433,
+         "body": 575,
+         "inside": 35,
+         "min_signed_dist_m": [
+          -0.0113,
+          0.0346
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 521,
+         "layer": 239,
+         "body": 304,
+         "inside": 28,
+         "min_signed_dist_m": [
+          -0.0145,
+          0.0345
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 455,
+         "layer": 186,
+         "body": 256,
+         "inside": 19,
+         "min_signed_dist_m": [
+          -0.0109,
+          0.0341
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 197,
+         "layer": 193,
+         "body": 279,
+         "inside": 23,
+         "min_signed_dist_m": [
+          -0.0102,
+          0.0306
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 330,
+         "layer": 205,
+         "body": 243,
+         "inside": 24,
+         "min_signed_dist_m": [
+          -0.0097,
+          0.0299
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 362,
+         "layer": 200,
+         "body": 416,
+         "inside": 32,
+         "min_signed_dist_m": [
+          -0.0114,
+          0.0294
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 418,
+         "layer": 255,
+         "body": 489,
+         "inside": 43,
+         "min_signed_dist_m": [
+          -0.0106,
+          0.0244
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 516,
+         "layer": 438,
+         "body": 469,
+         "inside": 51,
+         "min_signed_dist_m": [
+          -0.015,
+          0.0265
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 559,
+         "layer": 493,
+         "body": 574,
+         "inside": 60,
+         "min_signed_dist_m": [
+          -0.0098,
+          0.0227
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 656,
+         "layer": 587,
+         "body": 768,
+         "inside": 99,
+         "min_signed_dist_m": [
+          -0.0125,
+          0.0284
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 1157,
+         "layer": 915,
+         "body": 957,
+         "inside": 160,
+         "min_signed_dist_m": [
+          -0.0126,
+          0.0283
+         ]
+        }
+       ]
+      },
+      "warm1": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 1157,
+         "frames_with_any": 17
+        },
+        "layer": {
+         "max": 915,
+         "frames_with_any": 17
+        },
+        "body": {
+         "max": 957,
+         "frames_with_any": 17
+        },
+        "inside": {
+         "max": 160,
+         "frames_with_any": 17
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.7580182552337646,
+        "max": 6.482534885406494
+       },
+       "last_frame_max_radius_m": 1.0201625312409586,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0222,
+          0.3076
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 11,
+         "layer": 88,
+         "body": 433,
+         "inside": 35,
+         "min_signed_dist_m": [
+          -0.0102,
+          0.1616
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 114,
+         "layer": 134,
+         "body": 537,
+         "inside": 43,
+         "min_signed_dist_m": [
+          -0.0108,
+          0.1301
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 138,
+         "layer": 180,
+         "body": 613,
+         "inside": 56,
+         "min_signed_dist_m": [
+          -0.0122,
+          0.1005
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 228,
+         "layer": 454,
+         "body": 607,
+         "inside": 45,
+         "min_signed_dist_m": [
+          -0.0098,
+          0.0977
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 394,
+         "layer": 496,
+         "body": 764,
+         "inside": 48,
+         "min_signed_dist_m": [
+          -0.0114,
+          0.0784
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 748,
+         "layer": 490,
+         "body": 578,
+         "inside": 49,
+         "min_signed_dist_m": [
+          -0.0122,
+          0.0449
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 791,
+         "layer": 433,
+         "body": 575,
+         "inside": 35,
+         "min_signed_dist_m": [
+          -0.0113,
+          0.0346
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 521,
+         "layer": 239,
+         "body": 304,
+         "inside": 28,
+         "min_signed_dist_m": [
+          -0.0145,
+          0.0345
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 455,
+         "layer": 186,
+         "body": 256,
+         "inside": 19,
+         "min_signed_dist_m": [
+          -0.0109,
+          0.0341
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 197,
+         "layer": 193,
+         "body": 279,
+         "inside": 23,
+         "min_signed_dist_m": [
+          -0.0102,
+          0.0306
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 330,
+         "layer": 205,
+         "body": 243,
+         "inside": 24,
+         "min_signed_dist_m": [
+          -0.0097,
+          0.0299
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 362,
+         "layer": 200,
+         "body": 416,
+         "inside": 32,
+         "min_signed_dist_m": [
+          -0.0114,
+          0.0294
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 418,
+         "layer": 255,
+         "body": 489,
+         "inside": 43,
+         "min_signed_dist_m": [
+          -0.0106,
+          0.0244
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 516,
+         "layer": 438,
+         "body": 469,
+         "inside": 51,
+         "min_signed_dist_m": [
+          -0.015,
+          0.0265
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 559,
+         "layer": 493,
+         "body": 574,
+         "inside": 60,
+         "min_signed_dist_m": [
+          -0.0098,
+          0.0227
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 656,
+         "layer": 587,
+         "body": 768,
+         "inside": 99,
+         "min_signed_dist_m": [
+          -0.0125,
+          0.0284
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 1157,
+         "layer": 915,
+         "body": 957,
+         "inside": 160,
+         "min_signed_dist_m": [
+          -0.0126,
+          0.0283
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "blender_q10": {
+     "settings": {
+      "quality": 10,
+      "mass_per_vertex_kg": 0.3,
+      "tension": 15.0,
+      "compression": 15.0,
+      "shear": 5.0,
+      "bending": 0.5,
+      "air_damping": 1.0,
+      "collision_quality": 5,
+      "distance_min_m": 0.015,
+      "self_collision": true,
+      "self_distance_min_m": 0.005,
+      "collider_thickness_outer_m": 0.02,
+      "threads": 12
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 60.7910090405494,
+       "cpu_s": 374.923214
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 61.37661600019783,
+       "cpu_s": 374.278498
+      }
+     },
+     "timed_runs": [
+      "cold",
+      "warm1"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.0,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0329737663269043,
+        "max": 1.7311948537826538
+       },
+       "last_frame_max_radius_m": 0.5703934934276282,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0277,
+          0.2678
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.1142
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0272,
+          0.1287
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0246,
+          0.1145
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0216,
+          0.1133
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0271,
+          0.1144
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0272,
+          0.1159
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0269,
+          0.1162
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0272,
+          0.1143
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0269,
+          0.1106
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.1063
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.1008
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0274,
+          0.0956
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0033,
+          0.0958
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.0848
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0277,
+          0.0694
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.0351
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0137,
+          0.032
+         ]
+        }
+       ]
+      },
+      "warm1": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0329737663269043,
+        "max": 1.7311948537826538
+       },
+       "last_frame_max_radius_m": 0.5703934934276282,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0277,
+          0.2678
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.1142
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0272,
+          0.1287
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0246,
+          0.1145
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0216,
+          0.1133
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0271,
+          0.1144
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0272,
+          0.1159
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0269,
+          0.1162
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0272,
+          0.1143
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0269,
+          0.1106
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.1063
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.1008
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0274,
+          0.0956
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0033,
+          0.0958
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.0848
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0277,
+          0.0694
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0273,
+          0.0351
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0137,
+          0.032
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "nedo_metal": {
+     "settings": {
+      "solver": "nedo_metal",
+      "device": "metal",
+      "substeps": 5,
+      "iterations": 20,
+      "self_contact": true,
+      "stand_in_z_range_m": {
+       "Suzanne_collider": [
+        0.0301,
+        0.6006
+       ],
+       "Floor_collider": [
+        -0.075,
+        0.0
+       ]
+      }
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 28.18188516702503,
+       "worker_cpu_s": 10.346931999999999,
+       "worker_ms_per_frame": 155.0359703703887,
+       "first_frame_s": 2.073407125659287,
+       "steady_ms_per_frame": 145.60297346418963
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 27.14565633237362,
+       "worker_cpu_s": 9.307294,
+       "worker_ms_per_frame": 149.11758102373116,
+       "first_frame_s": 0.7140174992382526,
+       "steady_ms_per_frame": 147.3710300275983
+      },
+      "warm2": {
+       "ok": true,
+       "wall_s": 27.28752562496811,
+       "worker_cpu_s": 9.25838,
+       "worker_ms_per_frame": 149.824068053729,
+       "first_frame_s": 0.717007459141314,
+       "steady_ms_per_frame": 148.06733379796063
+      }
+     },
+     "timed_runs": [
+      "warm1",
+      "warm2"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.0,
+     "audits": {
+      "warm1": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 620,
+         "frames_with_any": 17
+        },
+        "inside": {
+         "max": 2,
+         "frames_with_any": 2
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0493701696395874,
+        "max": 1.1369293928146362
+       },
+       "last_frame_max_radius_m": 0.5176955815601001,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0033,
+          0.5777
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 620,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.0008,
+          0.1368
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 344,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.0003,
+          0.0946
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 308,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0001,
+          0.0762
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 302,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0002,
+          0.0929
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 350,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0001,
+          0.0661
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 384,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0003,
+          0.0512
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 348,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0003,
+          0.0476
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 361,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0005,
+          0.0488
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 365,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0007,
+          0.0395
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 349,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.001,
+          0.0333
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 361,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0012,
+          0.0389
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 0,
+         "layer": 0,
+         "body": 343,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0011,
+          0.0352
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 0,
+         "layer": 0,
+         "body": 349,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0009,
+          0.0354
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 0,
+         "layer": 0,
+         "body": 343,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0005,
+          0.0389
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 0,
+         "layer": 0,
+         "body": 349,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0007,
+          0.0378
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 0,
+         "layer": 0,
+         "body": 357,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0009,
+          0.0351
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 0,
+         "layer": 0,
+         "body": 372,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0011,
+          0.0341
+         ]
+        }
+       ]
+      },
+      "warm2": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 620,
+         "frames_with_any": 17
+        },
+        "inside": {
+         "max": 2,
+         "frames_with_any": 2
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0493701696395874,
+        "max": 1.1369293928146362
+       },
+       "last_frame_max_radius_m": 0.5176955815601001,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0033,
+          0.5777
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 620,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.0008,
+          0.1368
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 344,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.0003,
+          0.0946
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 308,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0001,
+          0.0762
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 302,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0002,
+          0.0929
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 350,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0001,
+          0.0661
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 384,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0003,
+          0.0512
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 348,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0003,
+          0.0476
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 361,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0005,
+          0.0488
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 365,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0007,
+          0.0395
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 349,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.001,
+          0.0333
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 361,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0012,
+          0.0389
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 0,
+         "layer": 0,
+         "body": 343,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0011,
+          0.0352
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 0,
+         "layer": 0,
+         "body": 349,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0009,
+          0.0354
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 0,
+         "layer": 0,
+         "body": 343,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0005,
+          0.0389
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 0,
+         "layer": 0,
+         "body": 349,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0007,
+          0.0378
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 0,
+         "layer": 0,
+         "body": 357,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0009,
+          0.0351
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 0,
+         "layer": 0,
+         "body": 372,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0011,
+          0.0341
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "newton_vbd": {
+     "settings": {
+      "solver": "newton_vbd",
+      "device": "metal",
+      "substeps": 5,
+      "iterations": 20,
+      "self_contact": true,
+      "stand_in_z_range_m": {
+       "Suzanne_collider": [
+        0.0301,
+        0.6006
+       ],
+       "Floor_collider": [
+        -0.075,
+        0.0
+       ]
+      }
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 43.838699916377664,
+       "worker_cpu_s": 16.260952,
+       "worker_ms_per_frame": 238.01627500086195,
+       "first_frame_s": 7.362750666216016,
+       "steady_ms_per_frame": 199.42843971264097
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 40.53413224965334,
+       "worker_cpu_s": 13.459086,
+       "worker_ms_per_frame": 220.10652337533733,
+       "first_frame_s": 4.765871332958341,
+       "steady_ms_per_frame": 196.14554143526365
+      },
+      "warm2": {
+       "ok": true,
+       "wall_s": 40.74422737490386,
+       "worker_cpu_s": 13.579435,
+       "worker_ms_per_frame": 221.05813633857503,
+       "first_frame_s": 4.774292792193592,
+       "steady_ms_per_frame": 197.0435779791471
+      }
+     },
+     "timed_runs": [
+      "warm1",
+      "warm2"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.1088716983795166,
+     "audits": {
+      "warm1": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 22,
+         "frames_with_any": 16
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 163,
+         "frames_with_any": 17
+        },
+        "inside": {
+         "max": 10,
+         "frames_with_any": 10
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0269808769226074,
+        "max": 1.1509977579116821
+       },
+       "last_frame_max_radius_m": 0.5326695574905352,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0044,
+          0.6012
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 44,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0019,
+          0.4184
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 9,
+         "layer": 0,
+         "body": 54,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0005,
+          0.2751
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 22,
+         "layer": 0,
+         "body": 72,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0006,
+          0.1447
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 19,
+         "layer": 0,
+         "body": 81,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0007,
+          0.0548
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 19,
+         "layer": 0,
+         "body": 77,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0008,
+          0.0555
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 20,
+         "layer": 0,
+         "body": 83,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.001,
+          0.0627
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 16,
+         "layer": 0,
+         "body": 89,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.001,
+          0.0647
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 22,
+         "layer": 0,
+         "body": 83,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.0011,
+          0.0641
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 16,
+         "layer": 0,
+         "body": 67,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0012,
+          0.0574
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 16,
+         "layer": 0,
+         "body": 44,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.001,
+          0.0624
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 13,
+         "layer": 0,
+         "body": 62,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0007,
+          0.0625
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 15,
+         "layer": 0,
+         "body": 64,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0017,
+          0.0492
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 14,
+         "layer": 0,
+         "body": 52,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0018,
+          0.0511
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 17,
+         "layer": 0,
+         "body": 72,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0021,
+          0.0538
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 17,
+         "layer": 0,
+         "body": 126,
+         "inside": 7,
+         "min_signed_dist_m": [
+          -0.0138,
+          0.0491
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 16,
+         "layer": 0,
+         "body": 163,
+         "inside": 8,
+         "min_signed_dist_m": [
+          -0.0105,
+          0.0503
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 15,
+         "layer": 0,
+         "body": 157,
+         "inside": 10,
+         "min_signed_dist_m": [
+          -0.01,
+          0.0544
+         ]
+        }
+       ]
+      },
+      "warm2": {
+       "finite": true,
+       "audited_frames": 19,
+       "collider_names": [
+        "Suzanne",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 24,
+         "frames_with_any": 16
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 113,
+         "frames_with_any": 17
+        },
+        "inside": {
+         "max": 4,
+         "frames_with_any": 14
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0244815349578857,
+        "max": 1.1075198650360107
+       },
+       "last_frame_max_radius_m": 0.531045451240399,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.118,
+          0.72
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0044,
+          0.6012
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 38,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0018,
+          0.4183
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 6,
+         "layer": 0,
+         "body": 66,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0003,
+          0.277
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 18,
+         "layer": 0,
+         "body": 72,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.0006,
+          0.1426
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 24,
+         "layer": 0,
+         "body": 64,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0009,
+          0.0529
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 12,
+         "layer": 0,
+         "body": 64,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0009,
+          0.0547
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 9,
+         "layer": 0,
+         "body": 68,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0011,
+          0.0586
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 6,
+         "layer": 0,
+         "body": 74,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0015,
+          0.0578
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 6,
+         "layer": 0,
+         "body": 74,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0017,
+          0.0534
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 6,
+         "layer": 0,
+         "body": 58,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0002,
+          0.0542
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 2,
+         "layer": 0,
+         "body": 36,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0014,
+          0.0572
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 5,
+         "layer": 0,
+         "body": 52,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0002,
+          0.0581
+         ]
+        },
+        {
+         "frame": 130,
+         "self": 2,
+         "layer": 0,
+         "body": 83,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0003,
+          0.0486
+         ]
+        },
+        {
+         "frame": 140,
+         "self": 5,
+         "layer": 0,
+         "body": 79,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0018,
+          0.0426
+         ]
+        },
+        {
+         "frame": 150,
+         "self": 5,
+         "layer": 0,
+         "body": 70,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0005,
+          0.0485
+         ]
+        },
+        {
+         "frame": 160,
+         "self": 23,
+         "layer": 0,
+         "body": 96,
+         "inside": 1,
+         "min_signed_dist_m": [
+          -0.0017,
+          0.0501
+         ]
+        },
+        {
+         "frame": 170,
+         "self": 16,
+         "layer": 0,
+         "body": 113,
+         "inside": 2,
+         "min_signed_dist_m": [
+          -0.0043,
+          0.053
+         ]
+        },
+        {
+         "frame": 180,
+         "self": 19,
+         "layer": 0,
+         "body": 110,
+         "inside": 4,
+         "min_signed_dist_m": [
+          -0.0079,
+          0.055
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "C": {
+   "description": "scene A at 10,000 vertices, 120 frames at 60 fps",
+   "frames": 120,
+   "audited_frames": 13,
+   "collider_names": [
+    "Sphere",
+    "Floor"
+   ],
+   "side_by_side": "out/compare_blender_cloth/side_by_side_C.png",
+   "contenders": {
+    "blender_q5": {
+     "settings": {
+      "quality": 5,
+      "mass_per_vertex_kg": 0.3,
+      "tension": 15.0,
+      "compression": 15.0,
+      "shear": 5.0,
+      "bending": 0.5,
+      "air_damping": 1.0,
+      "collision_quality": 2,
+      "distance_min_m": 0.015,
+      "self_collision": false,
+      "self_distance_min_m": 0.015,
+      "collider_thickness_outer_m": 0.02,
+      "threads": 12
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 25.40706874988973,
+       "cpu_s": 131.67813700000002
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 25.33553733304143,
+       "cpu_s": 117.593769
+      }
+     },
+     "timed_runs": [
+      "cold",
+      "warm1"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.0,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 3655,
+         "frames_with_any": 12
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0382499694824219,
+        "max": 1.182943344116211
+       },
+       "last_frame_max_radius_m": 0.35754549630734994,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 29,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0279,
+          0.324
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 3572,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0292,
+          0.1019
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 3363,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0294,
+          0.1029
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 3617,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0295,
+          0.1018
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 3655,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0293,
+          0.1013
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 3630,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0293,
+          0.1007
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 3606,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0295,
+          0.1002
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 3530,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0292,
+          0.0998
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 3460,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0292,
+          0.0992
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 3438,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0292,
+          0.0985
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 3432,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0293,
+          0.0976
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 3444,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0294,
+          0.0965
+         ]
+        }
+       ]
+      },
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 3655,
+         "frames_with_any": 12
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0382499694824219,
+        "max": 1.182943344116211
+       },
+       "last_frame_max_radius_m": 0.35754549630734994,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 29,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0279,
+          0.324
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 3572,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0292,
+          0.1019
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 3363,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0294,
+          0.1029
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 3617,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0295,
+          0.1018
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 3655,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0293,
+          0.1013
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 3630,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0293,
+          0.1007
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 3606,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0295,
+          0.1002
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 3530,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0292,
+          0.0998
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 3460,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0292,
+          0.0992
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 3438,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0292,
+          0.0985
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 3432,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0293,
+          0.0976
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 3444,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0294,
+          0.0965
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "blender_q5_self5mm": {
+     "settings": {
+      "quality": 5,
+      "mass_per_vertex_kg": 0.3,
+      "tension": 15.0,
+      "compression": 15.0,
+      "shear": 5.0,
+      "bending": 0.5,
+      "air_damping": 1.0,
+      "collision_quality": 2,
+      "distance_min_m": 0.015,
+      "self_collision": true,
+      "self_distance_min_m": 0.005,
+      "collider_thickness_outer_m": 0.02,
+      "threads": 12
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 47.024249416776,
+       "cpu_s": 237.45683300000002
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 44.039132124744356,
+       "cpu_s": 220.080994
+      }
+     },
+     "timed_runs": [
+      "cold",
+      "warm1"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.0,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 19,
+         "frames_with_any": 3
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.1010417938232422,
+        "max": 1.2757649421691895
+       },
+       "last_frame_max_radius_m": 0.36170906302160183,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0281,
+          0.3497
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0287,
+          0.113
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0286,
+          0.1129
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.028,
+          0.1134
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0283,
+          0.1132
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0284,
+          0.1148
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.029,
+          0.1166
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0287,
+          0.1153
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0283,
+          0.1149
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 5,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0285,
+          0.1147
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 4,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0283,
+          0.1128
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 19,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0284,
+          0.1123
+         ]
+        }
+       ]
+      },
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 19,
+         "frames_with_any": 3
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.1010417938232422,
+        "max": 1.2757649421691895
+       },
+       "last_frame_max_radius_m": 0.36170906302160183,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0281,
+          0.3497
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0287,
+          0.113
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0286,
+          0.1129
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.028,
+          0.1134
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0283,
+          0.1132
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0284,
+          0.1148
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.029,
+          0.1166
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0287,
+          0.1153
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0283,
+          0.1149
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 5,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0285,
+          0.1147
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 4,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0283,
+          0.1128
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 19,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0284,
+          0.1123
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "blender_q10": {
+     "settings": {
+      "quality": 10,
+      "mass_per_vertex_kg": 0.3,
+      "tension": 15.0,
+      "compression": 15.0,
+      "shear": 5.0,
+      "bending": 0.5,
+      "air_damping": 1.0,
+      "collision_quality": 5,
+      "distance_min_m": 0.015,
+      "self_collision": true,
+      "self_distance_min_m": 0.005,
+      "collider_thickness_outer_m": 0.02,
+      "threads": 12
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 142.26672329101712,
+       "cpu_s": 751.317812
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 141.51876541692764,
+       "cpu_s": 753.117261
+      }
+     },
+     "timed_runs": [
+      "cold",
+      "warm1"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.0,
+     "audits": {
+      "cold": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 1,
+         "frames_with_any": 2
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.180235505104065,
+        "max": 1.2970457077026367
+       },
+       "last_frame_max_radius_m": 0.4906686459000097,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0316,
+          0.3716
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0309,
+          0.1573
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 1,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0305,
+          0.1967
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 1,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0305,
+          0.1701
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.2122
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0306,
+          0.2124
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0306,
+          0.184
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.03,
+          0.1837
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0301,
+          0.1798
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.156
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0308,
+          0.1157
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0308,
+          0.0324
+         ]
+        }
+       ]
+      },
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 1,
+         "frames_with_any": 2
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.180235505104065,
+        "max": 1.2970457077026367
+       },
+       "last_frame_max_radius_m": 0.4906686459000097,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0316,
+          0.3716
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0309,
+          0.1573
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 1,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0305,
+          0.1967
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 1,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0305,
+          0.1701
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.2122
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0306,
+          0.2124
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0306,
+          0.184
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.03,
+          0.1837
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0301,
+          0.1798
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0302,
+          0.156
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0308,
+          0.1157
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0308,
+          0.0324
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "nedo_metal": {
+     "settings": {
+      "solver": "nedo_metal",
+      "device": "metal",
+      "substeps": 5,
+      "iterations": 20,
+      "self_contact": true,
+      "stand_in_z_range_m": {
+       "Floor_collider": [
+        -0.075,
+        0.0
+       ]
+      }
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 24.231838166713715,
+       "worker_cpu_s": 8.950611,
+       "worker_ms_per_frame": 199.65758819598705,
+       "first_frame_s": 2.629000666551292,
+       "steady_ms_per_frame": 181.0968851576708
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 21.09882445819676,
+       "worker_cpu_s": 6.224721,
+       "worker_ms_per_frame": 173.96045625209808,
+       "first_frame_s": 0.7174264583736658,
+       "steady_ms_per_frame": 170.59213096009833
+      },
+      "warm2": {
+       "ok": true,
+       "wall_s": 20.990468666888773,
+       "worker_cpu_s": 6.246357,
+       "worker_ms_per_frame": 173.14776527540138,
+       "first_frame_s": 0.7082145009189844,
+       "steady_ms_per_frame": 170.16304340683112
+      }
+     },
+     "timed_runs": [
+      "warm1",
+      "warm2"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.08664228022098541,
+     "audits": {
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0478579998016357,
+        "max": 1.062138557434082
+       },
+       "last_frame_max_radius_m": 0.3777535382996221,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0116,
+          0.6105
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0045,
+          0.188
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0772
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0582
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0513
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0495
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0464
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.047
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0486
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0471
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0461
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.047
+         ]
+        }
+       ]
+      },
+      "warm2": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.048287272453308,
+        "max": 1.062750220298767
+       },
+       "last_frame_max_radius_m": 0.3818107563604175,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0116,
+          0.6105
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0046,
+          0.1841
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0659
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.054
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0505
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0479
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0466
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0473
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0472
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0471
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0468
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0048,
+          0.0467
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "newton_vbd": {
+     "settings": {
+      "solver": "newton_vbd",
+      "device": "metal",
+      "substeps": 5,
+      "iterations": 20,
+      "self_contact": true,
+      "stand_in_z_range_m": {
+       "Floor_collider": [
+        -0.075,
+        0.0
+       ]
+      }
+     },
+     "timing": {
+      "cold": {
+       "ok": true,
+       "wall_s": 39.396726083010435,
+       "worker_cpu_s": 21.194134000000002,
+       "worker_ms_per_frame": 313.81135069144267,
+       "first_frame_s": 9.06534762494266,
+       "steady_ms_per_frame": 241.75472758679078
+      },
+      "warm1": {
+       "ok": true,
+       "wall_s": 28.993557542562485,
+       "worker_cpu_s": 10.295359000000001,
+       "worker_ms_per_frame": 234.0020486076052,
+       "first_frame_s": 4.254957500845194,
+       "steady_ms_per_frame": 201.70558193119385
+      },
+      "warm2": {
+       "ok": true,
+       "wall_s": 29.11315512470901,
+       "worker_cpu_s": 10.416827,
+       "worker_ms_per_frame": 235.91463125000396,
+       "first_frame_s": 4.3048492493107915,
+       "steady_ms_per_frame": 203.10171813304936
+      }
+     },
+     "timed_runs": [
+      "warm1",
+      "warm2"
+     ],
+     "timed_runs_last_frame_max_diff_m": 0.060535892844200134,
+     "audits": {
+      "warm1": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 54,
+         "frames_with_any": 10
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.046168565750122,
+        "max": 1.069659948348999
+       },
+       "last_frame_max_radius_m": 0.3686778393403228,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0319,
+          0.6313
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.004,
+          0.4604
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 54,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.003,
+          0.3075
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 12,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0032,
+          0.1769
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0034,
+          0.0692
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 9,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0591
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0406
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0465
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0038,
+          0.0436
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0399
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0409
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 3,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0395
+         ]
+        }
+       ]
+      },
+      "warm2": {
+       "finite": true,
+       "audited_frames": 13,
+       "collider_names": [
+        "Sphere",
+        "Floor"
+       ],
+       "summary": {
+        "self": {
+         "max": 66,
+         "frames_with_any": 10
+        },
+        "layer": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "body": {
+         "max": 0,
+         "frames_with_any": 0
+        },
+        "inside": {
+         "max": 0,
+         "frames_with_any": 0
+        }
+       },
+       "stretch_last_frame": {
+        "p99": 1.0461865663528442,
+        "max": 1.069018006324768
+       },
+       "last_frame_max_radius_m": 0.36908022354536585,
+       "per_frame": [
+        {
+         "frame": 0,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.1502,
+          0.75
+         ]
+        },
+        {
+         "frame": 10,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0319,
+          0.6313
+         ]
+        },
+        {
+         "frame": 20,
+         "self": 0,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.004,
+          0.4603
+         ]
+        },
+        {
+         "frame": 30,
+         "self": 66,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0033,
+          0.3079
+         ]
+        },
+        {
+         "frame": 40,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0035,
+          0.1743
+         ]
+        },
+        {
+         "frame": 50,
+         "self": 9,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0036,
+          0.0784
+         ]
+        },
+        {
+         "frame": 60,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0627
+         ]
+        },
+        {
+         "frame": 70,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0394
+         ]
+        },
+        {
+         "frame": 80,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0468
+         ]
+        },
+        {
+         "frame": 90,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0451
+         ]
+        },
+        {
+         "frame": 100,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0421
+         ]
+        },
+        {
+         "frame": 110,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0431
+         ]
+        },
+        {
+         "frame": 120,
+         "self": 6,
+         "layer": 0,
+         "body": 0,
+         "inside": 0,
+         "min_signed_dist_m": [
+          0.0037,
+          0.0397
+         ]
+        }
+       ]
+      }
+     }
     }
    }
   }

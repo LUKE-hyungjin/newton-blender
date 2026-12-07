@@ -69,6 +69,8 @@ def score(job_dir, refs_path, stride=10):
         "collider_names": [str(n) for n in refs["names"]],
         "summary": summary,
         "stretch_last_frame": stretch(cloths),
+        # A sheet that stays on the collider ends within about 0.7 m of the scene center; flown-off cloth does not.
+        "last_frame_max_radius_m": float(np.linalg.norm(positions[-1, :, :2], axis=1).max()),
         "per_frame": per_frame,
     }
 
