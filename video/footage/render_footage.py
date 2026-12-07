@@ -35,6 +35,7 @@ CLIPS = {
     "b_blender_q10": ("B/blender_q10", 91, 90),
     "b_nedo": ("B/nedo_metal", 91, 90),
     "hero_nedo": ("hero", 121, 120),
+    "dance_nedo": ("dance", 135, 30),
 }
 
 FLOOR, BACKGROUND, CLAY = "#3a3d42", "#24272b", "#c9c3b8"
@@ -46,6 +47,9 @@ TARGET = (0.0, 0.0, 0.32)
 CAM_AZIMUTH = math.degrees(math.atan2(-2.3, 2.1))
 CAM_ELEVATION, CAM_DISTANCE, CAM_LENS = 20.0, 3.3, 50.0
 HERO_DISTANCE, HERO_ORBIT = (3.6, 2.75), (-10.0, 10.0)
+# NeDO's ballet example (demo/nedo_ballet.py): clip frame k shows scene frame DANCE_START + 2k, sim time 2.5 s on.
+DANCE_START, DANCE_AZIMUTH, DANCE_ORBIT = 151, -30.0, (-7.5, 7.5)
+DANCE_ELEVATION, DANCE_DISTANCE, DANCE_AIM = 6.0, 5.8, 0.95
 
 
 def linear(hex_color):
@@ -123,7 +127,7 @@ def area_light(name, color, watts, size, azimuth, elevation, distance):
     return obj
 
 
-def studio(suzanne, sheets, hide, floor_z):
+def studio(suzanne, sheets, hide, floor_z, fabric=FABRIC):
     """The one look every clip shares: render settings, world, floor, lights, materials, camera."""
     import bpy
 
@@ -178,7 +182,7 @@ def studio(suzanne, sheets, hide, floor_z):
             m.render_levels = m.levels
     suzanne.data.materials.clear()
     suzanne.data.materials.append(principled("Clay", CLAY, 0.8))
-    for sheet, color in zip(sheets, FABRIC):
+    for sheet, color in zip(sheets, fabric):
         sheet.data.materials.clear()
         sheet.data.materials.append(principled(f"Fabric_{sheet.name}", color, 0.85, sheen=0.2))
         solid = next((m for m in sheet.modifiers if m.type == "SOLIDIFY"), None) or sheet.modifiers.new("Solidify", "SOLIDIFY")
@@ -232,6 +236,9 @@ def frame_renderer(clip):
 
         return show
 
+    if source == "dance":
+        return dance_renderer(CLIPS[clip][1])
+
     scene_name, contender = source.split("/")
     mod = load_scene_module()
     sheets, (suzanne, floor) = mod["build"](scene_name)
@@ -250,6 +257,51 @@ def frame_renderer(clip):
         for sheet, positions in zip(sheets, results):
             sheet.data.vertices.foreach_set("co", positions[2 * k].ravel())
             sheet.data.update()
+
+    return show
+
+
+def dance_renderer(n):
+    """The dancer travels about 1.5 m in the clip, so the camera and lights follow her smoothed centre."""
+    import bpy
+    import numpy as np
+    from mathutils import Matrix, Vector
+
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT / "out/demo/nedo_ballet.blend"))
+    scene = bpy.context.scene
+    dancer, garments = scene.objects["Dancer"], [scene.objects["Garment0"], scene.objects["Garment1"]]
+    centers, feet = [], []
+    for k in range(n):
+        scene.frame_set(DANCE_START + 2 * k)
+        mesh = dancer.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+        co = np.empty(len(mesh.vertices) * 3, np.float32)
+        mesh.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        centers.append(co.mean(0))
+        feet.append(co[:, 2].min())
+    # Render-only: move the dance to the origin, where the floor's fade is centred. Both meshes are Mesh Caches in
+    # object space, so moving the objects moves the baked surfaces rigidly.
+    centers = np.array(centers)
+    shift = -centers[:, :2].mean(0)
+    for obj in [dancer, *garments]:
+        obj.location = (*shift, 0.0)
+    half = 15
+    padded = np.pad(centers[:, :2], ((half, half), (0, 0)), mode="edge")
+    path = np.stack([padded[k : k + 2 * half + 1].mean(0) for k in range(n)]) + shift
+    floor_z = float(min(feet))
+    cam = studio(dancer, garments, [], floor_z, fabric=[FABRIC[2], FABRIC[0]])
+    target = scene.objects["StudioTarget"]
+    turn = Matrix.Rotation(math.radians(DANCE_AZIMUTH - CAM_AZIMUTH), 3, "Z")
+    lights = [(scene.objects[name], turn @ (scene.objects[name].location - Vector(TARGET))) for name in ("Key", "Rim")]
+
+    def show(k):
+        t = k / (n - 1)
+        target.location = (*path[k], floor_z + DANCE_AIM)
+        for light, offset in lights:
+            light.location = target.location + offset
+        azimuth = DANCE_AZIMUTH + DANCE_ORBIT[0] + t * (DANCE_ORBIT[1] - DANCE_ORBIT[0])
+        cam.location = target.location + Vector(orbit(azimuth, DANCE_ELEVATION, DANCE_DISTANCE)) - Vector(TARGET)
+        scene.frame_set(DANCE_START + 2 * k)
 
     return show
 
