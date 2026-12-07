@@ -13,6 +13,9 @@ from dataclasses import replace
 import numpy as np
 
 
+BODY_CONTACT_RADIUS = 0.005
+
+
 def frame_steps(frame: int, fps: int, step_rate: int) -> list[float]:
     """Same as backends.nedo_metal.frame_steps; repeated so this backend needs no MLX import."""
     first, last = frame * step_rate // fps + 1, (frame + 1) * step_rate // fps
@@ -50,7 +53,11 @@ class Stepper:
         self.device = torch.device("cuda")
 
         config = load_config(root / "config.yaml")
-        physics = config.physics if s.self_contact else replace(config.physics, cloth_contact_stiffness=0.0)
+        # The base config keeps cloth 2 mm off bodies; NeDO-Metal uses 5 mm, and the authors' own garment scenes use
+        # 3 to 8 mm. 5 mm makes both platforms look the same and hides more of a sharp collider's edges.
+        physics = replace(config.physics, body_contact_radius=BODY_CONTACT_RADIUS)
+        if not s.self_contact:
+            physics = replace(physics, cloth_contact_stiffness=0.0)
         config = replace(
             config,
             physics=physics,
