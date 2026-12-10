@@ -3,7 +3,7 @@
 freshly linked extension is only found when Blender starts:
 
     Blender -b --python-exit-code 1 --python scripts/install_addon.py -- link <repo>/addon/newton_blender
-    Blender -b --python-exit-code 1 --python scripts/install_addon.py -- enable [wsl|native]
+    Blender -b --python-exit-code 1 --python scripts/install_addon.py -- enable [wsl [distro]|native]
 
 Blender itself reports where its user extensions live, so this works before Blender has ever been opened.
 Prints one line starting with "newton-blender:" that the setup scripts show.
@@ -52,7 +52,10 @@ if mode == "enable":
     if addon_utils.enable(MODULE, default_set=True, persistent=True) is None:
         raise SystemExit(f"Blender {version} could not load the add-on")
     if args:
-        bpy.context.preferences.addons[MODULE].preferences.use_wsl = args[0] == "wsl"
+        prefs = bpy.context.preferences.addons[MODULE].preferences
+        prefs.use_wsl = args[0] == "wsl"
+        if prefs.use_wsl and len(args) > 1 and args[1]:
+            prefs.wsl_distro = args[1]  # the default distribution may have no bash (Docker Desktop's)
     bpy.ops.wm.save_userpref()
     done(f"enabled in Blender {version}")
 

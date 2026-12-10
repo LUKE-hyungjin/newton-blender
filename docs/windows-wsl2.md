@@ -1,6 +1,6 @@
 # Windows PC with an NVIDIA GPU
 
-There are two ways. Use native: it is the one that has been tested on a real PC. WSL2 is the fallback if native's final check fails; it has only been tested with a simulated WSL so far.
+There are two ways, both tested on the same PC (RTX A4000, driver 553). Native is the simpler one. WSL2 runs the official NeDO code on Linux exactly as its authors do, and is the fallback if native's final check fails.
 
 ## Native (no WSL)
 
@@ -17,7 +17,7 @@ The official NeDO code uses Triton, which officially supports only Linux. [trito
 
 Newton VBD only needs Warp, so it works natively even if the NeDO check fails.
 
-## WSL2 (not yet tested on a real PC)
+## WSL2
 
 Blender runs on Windows as usual, and the solvers run inside WSL2 (Linux on Windows). The official NeDO code needs Linux, CUDA and Triton, and it works in WSL2 unmodified, with full cloth self-contact. When you press Bake or Live, the add-on starts the solver with `wsl.exe`. Both sides share your files: `C:\` appears as `/mnt/c` inside WSL, so nothing has to be copied.
 
@@ -32,10 +32,13 @@ Blender runs on Windows as usual, and the solvers run inside WSL2 (Linux on Wind
    ```
 
    The script runs these steps:
+   - It installs git, gcc and the Python headers in the WSL distribution as root, so no sudo password is asked. Triton compiles its kernels with gcc, and a fresh Ubuntu has neither gcc nor the headers.
    - It runs `scripts/setup_wsl.sh` inside WSL. That checks `nvidia-smi`, installs uv, clones the official NeDO code at the tested commit into `~/.newton-blender/nedo`, and builds `~/.newton-blender/env` with torch (CUDA 12.6), Triton, Warp 1.18 (CUDA) and Newton 1.8. The first run downloads several GB.
    - It installs and enables the add-on in each Blender 4.2+ found in `Program Files` (or the one `$env:BLENDER` names).
 
    The last check prints your GPU name and bakes a small job with self-contact. If it fails, the message says which part is missing. The script turns **Run workers in WSL** on.
+
+   The script uses the first WSL distribution that has bash and saves its name as the add-on's **WSL distribution**. The default distribution doesn't matter: Docker Desktop makes its own `docker-desktop` distribution, which has no bash, and it is often the default. To pick one yourself, add `-Distro Ubuntu-24.04`.
 
 ### Each time
 

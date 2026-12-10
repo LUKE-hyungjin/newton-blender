@@ -1,6 +1,6 @@
 # Install the add-on into every Blender 4.2+ on this PC. Called by setup_windows.ps1 (-Workers wsl) and
 # setup_windows_native.ps1 (-Workers native). Set $env:BLENDER to a blender.exe to use only that one.
-param([Parameter(Mandatory = $true)][ValidateSet("wsl", "native")][string]$Workers)
+param([Parameter(Mandatory = $true)][ValidateSet("wsl", "native")][string]$Workers, [string]$Distro = "")
 # Blender writes warnings to stderr; with "Stop" Windows PowerShell 5.1 would turn them into terminating errors.
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -22,7 +22,7 @@ if (-not $Blenders) {
 foreach ($Blender in $Blenders) {
     # Two processes: Blender only finds a newly linked extension when it starts.
     $Out = & $Blender -b --python-exit-code 1 --python $Script -- link $Addon 2>&1
-    if ($LASTEXITCODE -eq 0) { $Out += & $Blender -b --python-exit-code 1 --python $Script -- enable $Workers 2>&1 }
+    if ($LASTEXITCODE -eq 0) { $Out += & $Blender -b --python-exit-code 1 --python $Script -- enable $Workers $Distro 2>&1 }
     if ($LASTEXITCODE -eq 0) {
         $Out | Where-Object { "$_" -like "newton-blender:*" } | ForEach-Object { Write-Host ("  " + "$_".Substring(15).Trim()) }
     } else {

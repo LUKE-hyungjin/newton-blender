@@ -10,7 +10,12 @@ HOME_DIR="$HOME/.newton-blender"
 
 command -v nvidia-smi >/dev/null || { echo "nvidia-smi not found. Install the NVIDIA driver on Windows (not inside WSL)."; exit 1; }
 nvidia-smi --query-gpu=name,driver_version --format=csv,noheader
-command -v git >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq git; }
+# setup_windows.ps1 installs these as root. Triton compiles its kernels with gcc against the Python headers.
+NEED="Run: sudo apt-get install -y git gcc python3-dev"
+for tool in git gcc; do
+	command -v "$tool" >/dev/null || { echo "$tool not found. $NEED"; exit 1; }
+done
+ls /usr/include/python3*/Python.h >/dev/null 2>&1 || { echo "Python headers not found. $NEED"; exit 1; }
 if ! command -v uv >/dev/null; then
 	curl -LsSf https://astral.sh/uv/install.sh | sh
 	export PATH="$HOME/.local/bin:$PATH"

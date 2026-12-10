@@ -38,7 +38,7 @@ The script builds two environments under `.envs/`: NeDO-Metal, and Newton with [
 
 ### Windows with an NVIDIA GPU
 
-See [docs/windows-wsl2.md](docs/windows-wsl2.md). The native setup (`scripts/setup_windows_native.ps1`) is the simplest: it runs the official NeDO code with [triton-windows](https://pypi.org/project/triton-windows/) and was tested on an RTX A4000 with driver 553. The WSL2 setup (`scripts/setup_windows.ps1`) runs the official NeDO code exactly as its authors do, but hasn't been tested on a real PC yet.
+See [docs/windows-wsl2.md](docs/windows-wsl2.md). The native setup (`scripts/setup_windows_native.ps1`) is the simplest: it runs the official NeDO code with [triton-windows](https://pypi.org/project/triton-windows/) and was tested on an RTX A4000 with driver 553. The WSL2 setup (`scripts/setup_windows.ps1`) runs the official NeDO code on Linux exactly as its authors do; it was tested on the same PC with Ubuntu 24.04.
 
 ## Quick start
 
